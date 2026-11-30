@@ -1,0 +1,648 @@
+<title>Waldhaus Grundrisse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600&display=swap">
+<style>
+/* Layout: ein Planblatt pro Geschoss untereinander, wie gebundene Bauzeichnungen; Maßzahlen schmal, Mauerwerk in Ziegelrot, Höhenlinien im Grün der Fensterläden */
+:root{
+  --papier:#f2f4f3; --blatt:#ffffff; --tinte:#1f2b2a; --tinte2:#5b6866; --linie:#a3adab;
+  --mauer:#9e4b36; --mauer2:#cf9a87; --aussen:#e3e9e6; --akzent:#2e6b5e;
+  --f-text:"Barlow",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-mass:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --papier:#111716; --blatt:#182020; --tinte:#e2eae7; --tinte2:#9db0ab; --linie:#4f5c59;
+  --mauer:#d07a5e; --mauer2:#7e4c3d; --aussen:#1f2928; --akzent:#76c2ae; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --papier:#111716; --blatt:#182020; --tinte:#e2eae7; --tinte2:#9db0ab; --linie:#4f5c59;
+  --mauer:#d07a5e; --mauer2:#7e4c3d; --aussen:#1f2928; --akzent:#76c2ae; color-scheme:dark }
+
+body{background:var(--papier);color:var(--tinte);font-family:var(--f-text);font-size:16px;line-height:1.5}
+.seite{max-width:1120px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-mass);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.3rem;letter-spacing:.01em}
+h2{font-size:1.6rem}
+h3{font-size:1.15rem}
+p{margin:0;max-width:68ch}
+.kopf{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-family:var(--f-mass);text-transform:uppercase;letter-spacing:.12em;font-size:.85rem;color:var(--akzent);font-weight:600}
+.hinweis{border-left:3px solid var(--mauer);padding:4px 0 4px 14px;color:var(--tinte2)}
+.steuer{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.steuer label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.steuer input{width:20px;height:20px;accent-color:var(--akzent)}
+.sprung{display:flex;flex-wrap:wrap;gap:8px}
+.sprung a{font-family:var(--f-mass);font-weight:500;color:var(--tinte);text-decoration:none;border:1px solid var(--linie);
+  padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center}
+.sprung a:hover,.sprung a:focus-visible{border-color:var(--akzent);color:var(--akzent)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.legende{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:.9rem;color:var(--tinte2)}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+.legende svg{width:34px;height:14px;flex:none}
+
+.blatt{background:var(--blatt);border:1px solid var(--linie);display:flex;flex-direction:column;gap:14px;padding:20px 0 18px}
+.blatt>.innen{padding-inline:20px;display:flex;flex-direction:column;gap:6px}
+.blatt .kote{font-family:var(--f-mass);color:var(--tinte2);font-size:1rem;font-variant-numeric:tabular-nums}
+.zeichnung{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.zeichnung svg{display:block;width:100%;min-width:860px;height:auto}
+.flaechen{overflow-x:auto;padding-inline:20px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem;min-width:520px;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linie)}
+th{font-family:var(--f-mass);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;color:var(--tinte2)}
+td.z,th.z{text-align:right}
+tr.summe td{font-weight:600;border-bottom:none}
+tr.aussen td{color:var(--tinte2)}
+
+.annahmen{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.annahmen>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.annahmen ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+details{border:1px solid var(--linie);background:var(--blatt)}
+summary{cursor:pointer;padding:12px 16px;font-family:var(--f-mass);font-weight:600;font-size:1.1rem;min-height:44px;display:flex;align-items:center}
+.json-kopf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 16px 10px}
+button{font:inherit;font-family:var(--f-mass);font-weight:600;background:var(--akzent);color:var(--blatt);border:0;padding:10px 18px;min-height:44px;cursor:pointer;border-radius:2px}
+pre{margin:0;padding:14px 16px;max-height:420px;overflow:auto;font-size:12px;line-height:1.45;border-top:1px solid var(--linie);background:var(--papier)}
+#kopiert{color:var(--akzent);font-size:.9rem}
+
+/* Zeichnung */
+svg text{font-family:var(--f-mass);fill:var(--tinte)}
+.raum{fill:var(--blatt)} .raum-aussen{fill:var(--aussen)}
+.w-a,.w-t{fill:var(--mauer)} .w-i{fill:var(--mauer2)} .w-k{fill:url(#schraffur);stroke:var(--mauer);stroke-width:1;vector-effect:non-scaling-stroke}
+.cut{fill:var(--blatt)}
+.fen{stroke:var(--tinte);stroke-width:1.1;fill:none;vector-effect:non-scaling-stroke}
+.tuer{stroke:var(--tinte);stroke-width:1.6;fill:none;vector-effect:non-scaling-stroke}
+.bogen{stroke:var(--tinte2);stroke-width:.8;fill:none;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.duenn{stroke:var(--tinte);stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}
+.unsicht{stroke:var(--tinte2);stroke-width:1;fill:none;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
+.first{stroke:var(--tinte2);stroke-width:1;fill:none;stroke-dasharray:22 6 3 6;vector-effect:non-scaling-stroke}
+.stufe{stroke:var(--tinte);stroke-width:.8;fill:var(--blatt);vector-effect:non-scaling-stroke}
+.lauf{stroke:var(--tinte);stroke-width:1.1;fill:none;vector-effect:non-scaling-stroke}
+.pfeil{fill:var(--tinte)}
+.saeule{fill:var(--blatt);stroke:var(--tinte);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.kamin{fill:var(--tinte2)}
+.kamin-x{stroke:var(--blatt);stroke-width:1;vector-effect:non-scaling-stroke}
+.gelaender{stroke:var(--tinte);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+.hl{stroke:var(--akzent);stroke-width:1.5;fill:none;stroke-dasharray:9 6;vector-effect:non-scaling-stroke}
+.hl0{stroke:var(--akzent);stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
+.hl-t{fill:var(--akzent);font-size:19px;font-weight:600}
+.rn{font-size:30px;font-weight:600;text-anchor:middle}
+.ra{font-size:21px;text-anchor:middle;fill:var(--tinte2);font-variant-numeric:tabular-nums}
+.klein{font-size:19px;fill:var(--tinte2)}
+.mass .ml{stroke:var(--tinte);stroke-width:1;vector-effect:non-scaling-stroke}
+.mass .mt{stroke:var(--tinte);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.mass .hl2{stroke:var(--linie);stroke-width:.7;vector-effect:non-scaling-stroke}
+.mass text{font-size:23px;text-anchor:middle;font-variant-numeric:tabular-nums}
+.mass text.h{font-size:18px;fill:var(--tinte2)}
+.mass text.kl{font-size:18px}
+.richtung{font-size:22px;fill:var(--tinte2);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.boden{stroke:var(--tinte);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.decke{fill:var(--tinte2)}
+.dach{fill:none;stroke:var(--mauer);stroke-width:2.2;vector-effect:non-scaling-stroke}
+.dach-i{fill:none;stroke:var(--mauer);stroke-width:1;vector-effect:non-scaling-stroke}
+.erdreich{fill:url(#erde)}
+.kote-t{font-size:22px;font-weight:600}
+svg.aus-mass .mass{display:none}
+svg.aus-hl .hl,svg.aus-hl .hl0,svg.aus-hl .hl-t{display:none}
+svg.aus-fl .ra{display:none}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<main class="seite">
+  <header class="kopf">
+    <span class="eyebrow">Bestand · geschätzt aus zwei Fotos · Maßstab frei</span>
+    <h1>Backsteinhaus im Wald: Grundrisse</h1>
+    <p>Drei Geschosse mit Maßketten: Erdgeschoss, Dachgeschoss mit Balkon und Spitzboden. Dazu ein Querschnitt mit den Höhen.
+      Alle Pläne entstehen aus einem Datensatz, den später auch das 3D-Modell liest.</p>
+    <p class="hinweis">Die Maße sind aus den Fotos geschätzt (Türhöhe als Maßstab). Rechne mit 10 bis 20 % Abweichung. Die Raumaufteilung innen ist angenommen, denn die Fotos zeigen nur außen. Mit einem echten Aufmaß (zum Beispiel der Länge der Gartenseite) wird alles passend skaliert.</p>
+  </header>
+
+  <nav class="sprung" aria-label="Zu den Plänen">
+    <a href="#eg">Erdgeschoss</a><a href="#og">Dachgeschoss</a><a href="#dg">Spitzboden</a><a href="#schnitt">Schnitt A–A</a><a href="#daten">Daten fürs 3D-Modell</a>
+  </nav>
+
+  <div class="steuer">
+    <label><input type="checkbox" id="t-mass" checked> Maßketten</label>
+    <label><input type="checkbox" id="t-hl" checked> Höhenlinien unter der Dachschräge</label>
+    <label><input type="checkbox" id="t-fl" checked> Flächen in den Räumen</label>
+  </div>
+
+  <div class="legende" aria-label="Legende">
+    <span><svg viewBox="0 0 34 14"><rect width="34" height="14" fill="var(--mauer)"/></svg>Außenwand, tragende Wand (36⁵ / 24 cm)</span>
+    <span><svg viewBox="0 0 34 14"><rect width="34" height="14" fill="var(--mauer2)"/></svg>leichte Trennwand (11⁵ cm)</span>
+    <span><svg viewBox="0 0 34 14"><line x1="0" y1="7" x2="34" y2="7" stroke="var(--akzent)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>Raumhöhe 1,00 m und 2,00 m</span>
+    <span><svg viewBox="0 0 34 14"><line x1="0" y1="7" x2="34" y2="7" stroke="var(--tinte2)" stroke-width="1" stroke-dasharray="6 4"/></svg>darüber / verdeckt</span>
+    <span>36⁵ = 36,5 cm · Maße über 1 m in Metern · Zahl unter der Maßlinie = Höhe der Öffnung</span>
+  </div>
+
+  <section class="blatt" id="eg">
+    <div class="innen"><h2>Erdgeschoss</h2><div class="kote">Fertigfußboden ±0,00 · lichte Raumhöhe 2,85 m · Geschosshöhe 3,10 m</div></div>
+    <div class="zeichnung" id="z-eg"></div>
+    <div class="flaechen" id="f-eg"></div>
+  </section>
+
+  <section class="blatt" id="og">
+    <div class="innen"><h2>Dachgeschoss (1. Obergeschoss)</h2><div class="kote">Fertigfußboden +3,10 · lichte Höhe 2,50 m · Kniestock ca. 0,70 m innen</div></div>
+    <div class="zeichnung" id="z-og"></div>
+    <div class="flaechen" id="f-og"></div>
+  </section>
+
+  <section class="blatt" id="dg">
+    <div class="innen"><h2>Spitzboden</h2><div class="kote">Fußboden +5,80 · bis zum First ca. 3,50 m frei · offen bis unters Dach</div></div>
+    <div class="zeichnung" id="z-dg"></div>
+    <div class="flaechen" id="f-dg"></div>
+  </section>
+
+  <section class="blatt" id="schnitt">
+    <div class="innen"><h2>Schnitt A–A</h2><div class="kote">Querschnitt durch Wohnzimmer und Küche, Blick von links (Giebel) · Höhen über Fertigfußboden EG</div></div>
+    <div class="zeichnung" id="z-schnitt"></div>
+  </section>
+
+  <section class="annahmen">
+    <div>
+      <h3>So wurde gemessen</h3>
+      <ul>
+        <li>Gartentür im Laubengang ca. 2,10 m hoch: daraus ergibt sich etwa 1 m ≈ 86 Bildpunkte im ersten Foto.</li>
+        <li>Gartenseite damit ca. 14,50 m lang. Laubengang ca. 5,85 m breit, zwei Säulen.</li>
+        <li>Die Fenster der Gartenseite passen genau mittig in die angenommenen Räume. Das spricht für die Aufteilung.</li>
+        <li>Hausbreite (Giebelseite) ca. 10,00 m, aus dem zweiten Foto und der Dachneigung von ca. 50° geschätzt.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Angenommen, nicht gesehen</h3>
+      <ul>
+        <li>Straßenseite, rechter Giebel und Haustür: keine Fotos. Fenster dort sind Platzhalter.</li>
+        <li>Alle Innenwände, Treppe, Küche, Bad und WC.</li>
+        <li>Ob es einen Keller gibt. Das kleine Fenster unten am Giebel könnte ein Kellerfenster sein.</li>
+        <li>Wandstärken: außen 36⁵ cm (alter Ziegelbau), tragend innen 24 cm, leicht 11⁵ cm.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Weiter zum 3D-Modell</h3>
+      <ul>
+        <li>Wände, Öffnungen, Böden und Dach stehen als Zahlen im Datensatz unten (in cm).</li>
+        <li>Daraus baut ein 3D-Programm im Browser die Wände hoch und schneidet Fenster und Türen aus.</li>
+        <li>Möbel kommen als Katalog dazu (Breite, Tiefe, Höhe), zum Hineinziehen und Drehen.</li>
+        <li>Begehen per Kamera: am PC mit Tasten und Maus, am Handy mit Wischen.</li>
+      </ul>
+    </div>
+  </section>
+
+  <details id="daten">
+    <summary>Datensatz fürs 3D-Modell (JSON, alle Maße in cm)</summary>
+    <div class="json-kopf"><button type="button" id="kopieren">Datensatz kopieren</button><span id="kopiert" aria-live="polite"></span></div>
+    <pre id="json"></pre>
+  </details>
+</main>
+
+<script>
+/* ---------- Datensatz (cm). x: entlang der Gartenseite von links, y: von der Gartenseite zur Straße ---------- */
+const HAUS = {
+  name: "Backsteinhaus im Wald",
+  einheit: "cm",
+  stand: "Schätzung aus 2 Fotos, 30.11.2026",
+  achsen: { x: "Gartenseite, von links (Giebel mit Rundbogenfenster) nach rechts", y: "von der Gartenseite (y=0) zur Straßenseite", z: "Höhe über Fertigfußboden EG" },
+  umriss: { laenge_x: 1450, breite_y: 1000 },
+  gelaende_z: -45,
+  dach: { form: "Satteldach, First parallel zur Gartenseite", neigung_grad: 50, traufpunkt_aussen_z: 360,
+    dicke: 25, first_y: 500, first_z: 956, ueberstand: 50,
+    zwerchhaus: { x0: 460, x1: 930, front_y: 200, wand: 36.5, traufe_innen_z: 573, neigung_grad: 61 },
+    fledermausgauben: [{ x0: 312, x1: 432, seite: "Garten" }, { x0: 1018, x1: 1138, seite: "Garten" }] },
+  geschosse: [
+  { id: "eg", name: "Erdgeschoss", fussboden_z: 0, decke_dicke: 25, raumhoehe: 285,
+    waende: [
+      { r: [0, 0, 343.5, 36.5], typ: "a" }, { r: [1001.5, 0, 1450, 36.5], typ: "a" },
+      { r: [343.5, 0, 380, 560], typ: "a" }, { r: [965, 0, 1001.5, 560], typ: "a" },
+      { r: [380, 200, 965, 236.5], typ: "a" },
+      { r: [0, 963.5, 1450, 1000], typ: "a" }, { r: [0, 0, 36.5, 1000], typ: "a" }, { r: [1413.5, 0, 1450, 1000], typ: "a" },
+      { r: [36.5, 560, 1413.5, 584], typ: "t" },
+      { r: [820, 236.5, 831.5, 560], typ: "i" },
+      { r: [400, 584, 411.5, 963.5], typ: "i" },
+      { r: [1001.5, 584, 1025.5, 963.5], typ: "t" },
+      { r: [560, 778.5, 571.5, 963.5], typ: "i" }, { r: [411.5, 778.5, 560, 790], typ: "i" }
+    ],
+    oeffnungen: [
+      { typ: "fenster", r: [90, 0, 280, 36.5], seite: "G", bruestung: 85, h: 140 },
+      { typ: "fenster", r: [608, 200, 783, 236.5], seite: "G", bruestung: 85, h: 140 },
+      { typ: "tuer", r: [860, 200, 955, 236.5], seite: "G", h: 210, auf: 1, band: "b", name: "Gartentür" },
+      { typ: "fenster", r: [1080, 0, 1320, 36.5], seite: "G", bruestung: 85, h: 140 },
+      { typ: "fenster", r: [0, 220, 36.5, 340], seite: "L", bruestung: 85, h: 125 },
+      { typ: "fenster", r: [0, 760, 36.5, 860], seite: "L", bruestung: 110, h: 110 },
+      { typ: "fenster", r: [1413.5, 220, 1450, 380], seite: "R", bruestung: 85, h: 140 },
+      { typ: "fenster", r: [1413.5, 720, 1450, 840], seite: "R", bruestung: 85, h: 125 },
+      { typ: "fenster", r: [150, 963.5, 270, 1000], seite: "S", bruestung: 110, h: 110 },
+      { typ: "fenster", r: [455, 963.5, 515, 1000], seite: "S", bruestung: 150, h: 60 },
+      { typ: "haustuer", r: [880, 963.5, 980, 1000], seite: "S", h: 220, auf: -1, band: "a", name: "Haustür" },
+      { typ: "fenster", r: [1160, 963.5, 1300, 1000], seite: "S", bruestung: 85, h: 140 },
+      { typ: "tuer", r: [240, 560, 330, 584], h: 201, auf: -1, band: "a" },
+      { typ: "tuer", r: [343.5, 440, 380, 530], h: 201, auf: 1, band: "b" },
+      { typ: "tuer", r: [820, 440, 831.5, 530], h: 201, auf: -1, band: "b" },
+      { typ: "tuer", r: [870, 560, 960, 584], h: 201, auf: -1, band: "b" },
+      { typ: "tuer", r: [965, 300, 1001.5, 390], h: 201, auf: 1, band: "a" },
+      { typ: "tuer", r: [400, 690, 411.5, 775], h: 201, auf: -1, band: "a" },
+      { typ: "tuer", r: [560, 830, 571.5, 905], h: 201, auf: -1, band: "b" },
+      { typ: "tuer", r: [1001.5, 700, 1025.5, 790], h: 201, auf: 1, band: "a" }
+    ],
+    raeume: [
+      { name: "Wohnzimmer", r: [36.5, 36.5, 343.5, 560] },
+      { name: "Laubengang", r: [380, 0, 965, 200], aussen: true, text: [672, 120] },
+      { name: "Kaminzimmer", r: [380, 236.5, 820, 560] },
+      { name: "Gartenflur", r: [831.5, 236.5, 965, 560], hoch: true },
+      { name: "Esszimmer", r: [1001.5, 36.5, 1413.5, 560] },
+      { name: "Küche", r: [36.5, 584, 400, 963.5] },
+      { name: "Diele", r: [411.5, 584, 1001.5, 963.5], minus: [[411.5, 778.5, 571.5, 963.5]], text: [785, 790] },
+      { name: "WC", r: [411.5, 790, 560, 963.5] },
+      { name: "Zimmer", r: [1025.5, 584, 1413.5, 963.5] }
+    ],
+    treppen: [{ r: [450, 584, 866, 684], steigungen: 17, richtung: "+x", text: "17 Stg. 18,2/26", art: "lauf" }],
+    extras: [
+      { typ: "saeule", x: 510, y: 20, d: 30 }, { typ: "saeule", x: 825, y: 20, d: 30 },
+      { typ: "kamin", r: [580, 525, 630, 584] }
+    ],
+    ketten: { G: { schnitt: 400, extra: [380, 965] }, S: { schnitt: 750 }, L: { schnitt: 200 }, R: { schnitt: 1200 } }
+  },
+  { id: "og", name: "Dachgeschoss", fussboden_z: 310, decke_dicke: 20, raumhoehe: 250, kniestock_innen: 68,
+    waende: [
+      { r: [0, 0, 343.5, 36.5], typ: "k", h: 50 }, { r: [1001.5, 0, 1450, 36.5], typ: "k", h: 50 },
+      { r: [343.5, 0, 380, 560], typ: "t" }, { r: [965, 0, 1001.5, 560], typ: "t" },
+      { r: [380, 200, 965, 236.5], typ: "a" },
+      { r: [0, 963.5, 1450, 1000], typ: "k", h: 50 },
+      { r: [0, 0, 36.5, 1000], typ: "a" }, { r: [1413.5, 0, 1450, 1000], typ: "a" },
+      { r: [36.5, 560, 1413.5, 584], typ: "t" },
+      { r: [380, 438.5, 965, 450], typ: "i" },
+      { r: [400, 584, 411.5, 963.5], typ: "i" },
+      { r: [1001.5, 584, 1025.5, 963.5], typ: "t" },
+      { r: [411.5, 790, 1001.5, 801.5], typ: "i" }
+    ],
+    oeffnungen: [
+      { typ: "tuer2", r: [608, 200, 783, 236.5], seite: "G", h: 215, auf: 1, name: "Balkontür" },
+      { typ: "fenster", r: [0, 300, 36.5, 420], seite: "L", bruestung: 90, h: 130 },
+      { typ: "fenster", r: [0, 680, 36.5, 800], seite: "L", bruestung: 90, h: 130 },
+      { typ: "fenster", r: [1413.5, 300, 1450, 420], seite: "R", bruestung: 90, h: 130 },
+      { typ: "fenster", r: [1413.5, 680, 1450, 800], seite: "R", bruestung: 90, h: 130 },
+      { typ: "tuer", r: [343.5, 460, 380, 550], h: 201, auf: -1, band: "b" },
+      { typ: "tuer", r: [965, 460, 1001.5, 550], h: 201, auf: 1, band: "b" },
+      { typ: "tuer", r: [850, 438.5, 935, 450], h: 201, auf: -1, band: "b" },
+      { typ: "durchgang", r: [870, 560, 960, 584], h: 210 },
+      { typ: "tuer", r: [400, 690, 411.5, 775], h: 201, auf: -1, band: "a" },
+      { typ: "tuer", r: [1001.5, 690, 1025.5, 775], h: 201, auf: 1, band: "a" },
+      { typ: "tuer", r: [880, 790, 960, 801.5], h: 201, auf: 1, band: "a" }
+    ],
+    raeume: [
+      { name: "Zimmer 1", r: [36.5, 36.5, 343.5, 560], text: [190, 330] },
+      { name: "Balkon", r: [380, 0, 965, 200], aussen: true, text: [672, 110] },
+      { name: "Balkonzimmer", r: [380, 236.5, 965, 438.5], text: [672, 385] },
+      { name: "Flur", r: [380, 450, 965, 560], text: [480, 505], klein: true },
+      { name: "Zimmer 2", r: [1001.5, 36.5, 1413.5, 560], text: [1207, 330] },
+      { name: "Zimmer 3", r: [36.5, 584, 400, 963.5], text: [218, 760] },
+      { name: "Treppenflur", r: [411.5, 584, 1001.5, 790], minus: [[450, 584, 866, 684]], text: [640, 737], klein: true },
+      { name: "Abstellraum", r: [411.5, 801.5, 1001.5, 963.5], text: [706, 890] },
+      { name: "Bad", r: [1025.5, 584, 1413.5, 963.5], text: [1219, 760] }
+    ],
+    treppen: [{ r: [450, 584, 866, 684], steigungen: 17, richtung: "+x", text: "Luftraum Treppe", art: "loch" }],
+    extras: [
+      { typ: "kamin", r: [580, 525, 630, 584] },
+      { typ: "gelaender", pts: [[380, 8], [965, 8]] },
+      { typ: "gelaender", pts: [[450, 684], [866, 684]] },
+      { typ: "verdeckt", r: [700, 465, 830, 535], text: "Bodentreppe" }
+    ],
+    ketten: { G: { schnitt: 400, extra: [380, 965] }, S: { schnitt: 700 }, L: { schnitt: 200 }, R: { schnitt: 1200 } }
+  },
+  { id: "dg", name: "Spitzboden", fussboden_z: 580, decke_dicke: 0, raumhoehe: null,
+    waende: [
+      { r: [0, 185, 36.5, 815], typ: "a" }, { r: [1413.5, 185, 1450, 815], typ: "a" },
+      { r: [460, 200, 930, 236.5], typ: "a" }
+    ],
+    oeffnungen: [
+      { typ: "fenster", r: [0, 440, 36.5, 560], seite: "L", bruestung: 120, h: 100, name: "Rundbogenfenster" },
+      { typ: "fenster", r: [1413.5, 440, 1450, 560], seite: "R", bruestung: 120, h: 100, name: "Rundbogenfenster (angenommen)" },
+      { typ: "fenster", r: [655, 200, 735, 236.5], seite: "G", bruestung: 100, h: 80, name: "Rautenfenster" }
+    ],
+    raeume: [
+      { name: "Spitzboden", r: [36.5, 206, 1413.5, 794], text: [300, 600] }
+    ],
+    treppen: [],
+    extras: [
+      { typ: "kamin", r: [580, 525, 630, 584] },
+      { typ: "luke", r: [700, 465, 830, 535], text: "Bodentreppe" },
+      { typ: "first", y: 500 },
+      { typ: "gaube", x0: 312, x1: 432, y: 206 }, { typ: "gaube", x0: 1018, x1: 1138, y: 206 }
+    ],
+    ketten: { G: { schnitt: 400, extra: [312, 432, 460, 930, 1018, 1138] }, S: { schnitt: 400 },
+      L: { schnitt: 200, extra: [206, 500, 794] }, R: { schnitt: 1200, extra: [206, 500, 794] } }
+  }]
+};
+
+/* ---------- Höhe unter dem Dach (cm über Fußboden des Geschosses) ---------- */
+const TAN = Math.tan(HAUS.dach.neigung_grad * Math.PI / 180);
+const ZW = HAUS.dach.zwerchhaus, TANZ = Math.tan(ZW.neigung_grad * Math.PI / 180);
+const dachInnenZ = y => { const d = Math.min(y, HAUS.umriss.breite_y - y); return HAUS.dach.traufpunkt_aussen_z - HAUS.dach.dicke + TAN * d; };
+function hoehe(g, x, y) {
+  if (g.id === "eg") return g.raumhoehe;
+  if (g.id === "og") return Math.min(g.raumhoehe, dachInnenZ(y) - g.fussboden_z);
+  let h = dachInnenZ(y) - g.fussboden_z;
+  const xi0 = ZW.x0 + ZW.wand, xi1 = ZW.x1 - ZW.wand;
+  if (x > xi0 && x < xi1 && y >= ZW.front_y + ZW.wand) h = Math.max(h, ZW.traufe_innen_z + TANZ * Math.min(x - xi0, xi1 - x) - g.fussboden_z);
+  return h;
+}
+const dFuerH = (g, h) => (h + g.fussboden_z - HAUS.dach.traufpunkt_aussen_z + HAUS.dach.dicke) / TAN;
+
+/* ---------- Flächen ---------- */
+function flaechen(g, raum) {
+  const [x0, y0, x1, y1] = raum.r;
+  let netto = (x1 - x0) * (y1 - y0);
+  (raum.minus || []).forEach(m => netto -= (m[2] - m[0]) * (m[3] - m[1]));
+  if (g.id === "eg" || raum.aussen) return { netto: netto / 1e4, wofl: raum.aussen ? null : netto / 1e4 };
+  const s = 5; let w = 0;
+  for (let x = x0 + s / 2; x < x1; x += s) for (let y = y0 + s / 2; y < y1; y += s) {
+    if ((raum.minus || []).some(m => x > m[0] && x < m[2] && y > m[1] && y < m[3])) continue;
+    const h = hoehe(g, x, y);
+    w += h >= 200 ? 1 : h >= 100 ? 0.5 : 0;
+  }
+  return { netto: netto / 1e4, wofl: w * s * s / 1e4 };
+}
+
+/* ---------- Zahlen ---------- */
+function fmt(cm) {
+  const v = Math.round(Math.abs(cm) * 2) / 2, ganz = Math.floor(v), halb = v % 1 !== 0;
+  const s = v < 100 ? String(ganz) : Math.floor(ganz / 100) + "," + String(ganz % 100).padStart(2, "0");
+  return s + (halb ? "⁵" : "");
+}
+const m2 = v => v.toFixed(2).replace(".", ",");
+const kote = z => (z > 0 ? "+" : z < 0 ? "−" : "±") + (Math.abs(z) / 100).toFixed(2).replace(".", ",");
+
+/* ---------- SVG-Bausteine ---------- */
+const H = HAUS.umriss.breite_y, W = HAUS.umriss.laenge_x;
+const Y = y => H - y;
+const n = v => +v.toFixed(2);
+const rect = (r, c) => `<rect x="${n(r[0])}" y="${n(Y(r[3]))}" width="${n(r[2] - r[0])}" height="${n(r[3] - r[1])}" class="${c}"/>`;
+const line = (x1, y1, x2, y2, c) => `<line x1="${n(x1)}" y1="${n(Y(y1))}" x2="${n(x2)}" y2="${n(Y(y2))}" class="${c}"/>`;
+const poly = (pts, c) => `<polyline points="${pts.map(p => n(p[0]) + "," + n(Y(p[1]))).join(" ")}" class="${c}"/>`;
+const text = (x, y, t, c, rot) => `<text x="${n(x)}" y="${n(Y(y))}" class="${c}"${rot ? ` transform="rotate(-90 ${n(x)} ${n(Y(y))})"` : ""}>${t}</text>`;
+const DEFS = `<defs>
+  <pattern id="schraffur" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" class="raum"/><line x1="0" y1="0" x2="0" y2="12" style="stroke:var(--mauer);stroke-width:3"/></pattern>
+  <pattern id="erde" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" style="stroke:var(--linie);stroke-width:2"/></pattern>
+</defs>`;
+
+function fluegel(hx, hy, ex, ey, cx, cy) {
+  const w = Math.hypot(ex - hx, ey - hy);
+  const P1 = [ex, Y(ey)], P2 = [cx, Y(cy)], Hs = [hx, Y(hy)];
+  const kreuz = (P1[0] - Hs[0]) * (P2[1] - Hs[1]) - (P1[1] - Hs[1]) * (P2[0] - Hs[0]);
+  return line(hx, hy, ex, ey, "tuer") + `<path d="M${n(P1[0])} ${n(P1[1])} A${n(w)} ${n(w)} 0 0 ${kreuz > 0 ? 1 : 0} ${n(P2[0])} ${n(P2[1])}" class="bogen"/>`;
+}
+
+function oeffnung(o) {
+  const [x0, y0, x1, y1] = o.r, hor = (x1 - x0) >= (y1 - y0);
+  let s = rect(o.r, "cut");
+  if (o.typ === "fenster") {
+    if (hor) { const m = (y0 + y1) / 2; s += line(x0, y0, x1, y0, "fen") + line(x0, y1, x1, y1, "fen") + line(x0, m - 3, x1, m - 3, "fen") + line(x0, m + 3, x1, m + 3, "fen") + line(x0, y0, x0, y1, "fen") + line(x1, y0, x1, y1, "fen"); }
+    else { const m = (x0 + x1) / 2; s += line(x0, y0, x0, y1, "fen") + line(x1, y0, x1, y1, "fen") + line(m - 3, y0, m - 3, y1, "fen") + line(m + 3, y0, m + 3, y1, "fen") + line(x0, y0, x1, y0, "fen") + line(x0, y1, x1, y1, "fen"); }
+  } else if (o.typ === "tuer" || o.typ === "haustuer") {
+    const a = o.band === "a";
+    if (hor) { const yf = o.auf > 0 ? y1 : y0, hx = a ? x0 : x1, cx = a ? x1 : x0, w = x1 - x0; s += fluegel(hx, yf, hx, yf + o.auf * w, cx, yf); }
+    else { const xf = o.auf > 0 ? x1 : x0, hy = a ? y0 : y1, cy = a ? y1 : y0, w = y1 - y0; s += fluegel(xf, hy, xf + o.auf * w, hy, xf, cy); }
+    if (o.typ === "haustuer") s += line(x0, (y0 + y1) / 2, x1, (y0 + y1) / 2, "duenn");
+  } else if (o.typ === "tuer2") {
+    const yf = o.auf > 0 ? y1 : y0, w = (x1 - x0) / 2, xm = (x0 + x1) / 2;
+    s += fluegel(x0, yf, x0, yf + o.auf * w, xm, yf) + fluegel(x1, yf, x1, yf + o.auf * w, xm, yf);
+  }
+  return s;
+}
+
+function treppe(t) {
+  const [x0, y0, x1, y1] = t.r, auftritte = t.steigungen - 1, a = (x1 - x0) / auftritte, ym = (y0 + y1) / 2;
+  let s = rect(t.r, t.art === "loch" ? "raum" : "stufe");
+  for (let i = 1; i < auftritte; i++) s += line(x0 + i * a, y0, x0 + i * a, y1, t.art === "loch" ? "unsicht" : "duenn");
+  s += line(x0, y0, x1, y0, "duenn") + line(x0, y1, x1, y1, "duenn") + line(x0, y0, x0, y1, "duenn") + line(x1, y0, x1, y1, "duenn");
+  if (t.art === "lauf") {
+    s += `<circle cx="${n(x0 + a / 2)}" cy="${n(Y(ym))}" r="5" class="pfeil"/>` + line(x0 + a / 2, ym, x1 - 14, ym, "lauf");
+    s += `<path d="M${n(x1 - 2)} ${n(Y(ym))} l-18 -8 v16 z" class="pfeil"/>`;
+    s += text((x0 + x1) / 2, y0 - 26, t.text, "klein", false).replace('class="klein"', 'class="klein" text-anchor="middle"');
+  } else {
+    s += text((x0 + x1) / 2, ym - 7, t.text, "klein", false).replace('class="klein"', 'class="klein" text-anchor="middle"');
+  }
+  return s;
+}
+
+function extra(e) {
+  switch (e.typ) {
+    case "saeule": return `<circle cx="${e.x}" cy="${Y(e.y)}" r="${e.d / 2}" class="saeule"/>`;
+    case "kamin": { const [x0, y0, x1, y1] = e.r; return rect(e.r, "kamin") + line(x0, y0, x1, y1, "kamin-x") + line(x0, y1, x1, y0, "kamin-x"); }
+    case "gelaender": return poly(e.pts, "gelaender");
+    case "verdeckt": { const [x0, y0, x1] = e.r; return rect(e.r, "unsicht") + line(e.r[0], e.r[1], e.r[2], e.r[3], "unsicht") + text(e.r[2] + 10, (e.r[1] + e.r[3]) / 2 - 7, e.text, "klein"); }
+    case "luke": { const [x0, y0, x1, y1] = e.r, ym = (y0 + y1) / 2; return rect(e.r, "raum") + `<rect x="${x0}" y="${Y(y1)}" width="${x1 - x0}" height="${y1 - y0}" class="duenn"/>` + line(x0 + 15, ym, x1 - 20, ym, "lauf") + `<path d="M${x1 - 6} ${Y(ym)} l-16 -7 v14 z" class="pfeil"/>` + text((x0 + x1) / 2, y0 - 26, e.text, "klein").replace('class="klein"', 'class="klein" text-anchor="middle"'); }
+    case "first": return line(0, e.y, W, e.y, "first") + text(W - 60, e.y + 10, "First", "klein").replace('class="klein"', 'class="klein" text-anchor="end"');
+    case "gaube": { const xm = (e.x0 + e.x1) / 2; return `<path d="M${e.x0} ${Y(e.y)} Q${xm} ${Y(e.y - 60)} ${e.x1} ${Y(e.y)}" class="duenn"/>` + line(e.x0 + 20, e.y - 18, e.x1 - 20, e.y - 18, "fen") + text(xm, e.y + 18, "Fledermausgaube", "klein").replace('class="klein"', 'class="klein" text-anchor="middle"'); }
+  }
+  return "";
+}
+
+/* ---------- Höhenlinien unter der Schräge ---------- */
+function hoehenlinien(g) {
+  let s = "";
+  const xs = [36.5, 1413.5];
+  if (g.id === "og") {
+    [100, 200].forEach(h => {
+      const d = dFuerH(g, h);
+      s += poly([[36.5, d], [343.5, d]], "hl") + poly([[1001.5, d], [1413.5, d]], "hl") + poly([[36.5, H - d], [1413.5, H - d]], "hl");
+      s += text(60, d + 6, fmt(h) + " m", "hl-t") + text(60, H - d + 6, fmt(h) + " m", "hl-t");
+    });
+  }
+  if (g.id === "dg") {
+    const xi0 = ZW.x0 + ZW.wand, xi1 = ZW.x1 - ZW.wand, yZ = ZW.front_y + ZW.wand;
+    [0, 100, 200].forEach(h => {
+      const d = dFuerH(g, h), e = (h + g.fussboden_z - ZW.traufe_innen_z) / TANZ, c = h === 0 ? "hl0" : "hl";
+      if (d > yZ) s += poly([[xs[0], d], [xi0 + e, d], [xi0 + e, yZ]], c) + poly([[xi1 - e, yZ], [xi1 - e, d], [xs[1], d]], c);
+      else s += poly([[xs[0], d], [xs[1], d]], c);
+      s += poly([[xs[0], H - d], [xs[1], H - d]], c);
+      const t = h === 0 ? "Dachfuß 0,00 m" : fmt(h) + " m";
+      s += text(60, d + 6, t, "hl-t") + text(60, H - d + 6, t, "hl-t");
+    });
+  }
+  return s;
+}
+
+/* ---------- Maßketten ---------- */
+function kette(coords, achse, pos, kante, hoehen) {
+  const c = [...new Set(coords.map(v => Math.round(v * 2) / 2))].sort((a, b) => a - b);
+  let s = "";
+  const P = v => achse === "x" ? v : Y(v);
+  const a0 = P(c[0]), a1 = P(c[c.length - 1]);
+  s += achse === "x" ? `<line x1="${a0}" y1="${pos}" x2="${a1}" y2="${pos}" class="ml"/>` : `<line x1="${pos}" y1="${a0}" x2="${pos}" y2="${a1}" class="ml"/>`;
+  const vz = Math.sign(pos - kante);
+  c.forEach(v => {
+    const p = P(v);
+    if (achse === "x") s += `<line x1="${p}" y1="${kante + vz * 14}" x2="${p}" y2="${pos + vz * 10}" class="hl2"/><line x1="${p - 7}" y1="${pos + 7}" x2="${p + 7}" y2="${pos - 7}" class="mt"/>`;
+    else s += `<line x1="${kante + vz * 14}" y1="${p}" x2="${pos + vz * 10}" y2="${p}" class="hl2"/><line x1="${pos - 7}" y1="${p + 7}" x2="${pos + 7}" y2="${p - 7}" class="mt"/>`;
+  });
+  for (let i = 0; i < c.length - 1; i++) {
+    const L = c[i + 1] - c[i], m = P((c[i] + c[i + 1]) / 2), kl = L < 60 ? ' kl' : '';
+    const hoeheText = hoehen && hoehen.get(c[i] + "|" + c[i + 1]);
+    if (achse === "x") {
+      s += `<text x="${n(m)}" y="${pos - 7}" class="${kl.trim()}">${fmt(L)}</text>`;
+      if (hoeheText) s += `<text x="${n(m)}" y="${pos + 21}" class="h">${hoeheText}</text>`;
+    } else {
+      s += `<text x="${pos - 7}" y="${n(m)}" class="${kl.trim()}" transform="rotate(-90 ${pos - 7} ${n(m)})">${fmt(L)}</text>`;
+      if (hoeheText) s += `<text x="${pos + 21}" y="${n(m)}" class="h" transform="rotate(-90 ${pos + 21} ${n(m)})">${hoeheText}</text>`;
+    }
+  }
+  return s;
+}
+
+function wandKoords(g, achse, at) {
+  const out = [];
+  g.waende.forEach(w => {
+    const [x0, y0, x1, y1] = w.r;
+    if (achse === "x" && at > y0 && at < y1) out.push(x0, x1);
+    if (achse === "y" && at > x0 && at < x1) out.push(y0, y1);
+  });
+  return out;
+}
+
+function massketten(g) {
+  const ABST = [95, 170, 245];
+  let s = "";
+  const seiten = { G: { achse: "x", kante: H, dir: 1 }, S: { achse: "x", kante: 0, dir: -1 }, L: { achse: "y", kante: 0, dir: -1 }, R: { achse: "y", kante: W, dir: 1 } };
+  Object.entries(seiten).forEach(([seite, sd]) => {
+    const k = g.ketten[seite] || {}, laenge = sd.achse === "x" ? W : H;
+    const oeff = g.oeffnungen.filter(o => o.seite === seite);
+    const hoehen = new Map();
+    const c1 = [0, laenge];
+    oeff.forEach(o => {
+      const a = sd.achse === "x" ? o.r[0] : o.r[1], b = sd.achse === "x" ? o.r[2] : o.r[3];
+      c1.push(a, b); hoehen.set((Math.round(a * 2) / 2) + "|" + (Math.round(b * 2) / 2), fmt(o.h));
+    });
+    if (seite === "G" && k.extra) c1.push(...k.extra);
+    if (seite !== "G" && k.extra && !oeff.length) { /* nichts */ }
+    const pos = i => sd.kante + sd.dir * ABST[i];
+    if (c1.length > 2) s += kette(c1, sd.achse, pos(0), sd.kante, hoehen);
+    const c2 = [0, laenge, ...wandKoords(g, sd.achse, k.schnitt)];
+    if ((seite === "L" || seite === "R") && k.extra) c2.push(...k.extra);
+    if (seite === "G" && g.id === "dg") c2.push(460, 930);
+    if (new Set(c2).size > 2) s += kette(c2, sd.achse, pos(1), sd.kante);
+    s += kette([0, laenge], sd.achse, pos(2), sd.kante);
+  });
+  return `<g class="mass">${s}</g>`;
+}
+
+/* ---------- Ein Geschoss zeichnen ---------- */
+function plan(g) {
+  const M = 330;
+  let s = DEFS;
+  s += `<rect x="${-M}" y="${-M}" width="${W + 2 * M}" height="${H + 2 * M}" class="raum"/>`;
+  g.raeume.forEach(r => s += rect(r.r, r.aussen ? "raum-aussen" : "raum"));
+  g.treppen.forEach(t => s += treppe(t));
+  s += hoehenlinien(g);
+  g.waende.forEach(w => s += rect(w.r, "w-" + w.typ));
+  g.oeffnungen.forEach(o => s += oeffnung(o));
+  g.extras.forEach(e => s += extra(e));
+  g.raeume.forEach(r => {
+    const [x0, y0, x1, y1] = r.r, f = flaechen(g, r);
+    const [tx, ty] = r.text || [(x0 + x1) / 2, (y0 + y1) / 2];
+    const zeile2 = r.aussen ? fmt(x1 - x0) + " × " + fmt(y1 - y0) : (g.id === "eg" ? m2(f.netto) + " m²" : m2(f.netto) + " m² · WoFl " + m2(f.wofl) + " m²");
+    if (r.hoch) {
+      s += `<text x="${tx - 6}" y="${Y(ty)}" class="rn" style="font-size:24px" transform="rotate(-90 ${tx - 6} ${Y(ty)})">${r.name}</text>`;
+      s += `<text x="${tx + 22}" y="${Y(ty)}" class="ra" transform="rotate(-90 ${tx + 22} ${Y(ty)})">${m2(f.netto)} m²</text>`;
+    } else {
+      s += `<text x="${tx}" y="${Y(ty) - 4}" class="rn"${r.klein ? ' style="font-size:24px"' : ""}>${r.name}</text>`;
+      s += `<text x="${tx}" y="${Y(ty) + 24}" class="ra">${zeile2}</text>`;
+    }
+  });
+  s += massketten(g);
+  s += `<text x="${W / 2}" y="${H + M - 22}" class="richtung" text-anchor="middle">Gartenseite</text>`;
+  s += `<text x="${W / 2}" y="${-M + 40}" class="richtung" text-anchor="middle">Straßenseite (nicht fotografiert)</text>`;
+  if (g.id === "eg") s += `<line x1="200" y1="${-M + 60}" x2="200" y2="${H + M - 50}" class="first" style="stroke:var(--akzent)"/><text x="215" y="${-M + 80}" class="hl-t">A</text><text x="215" y="${H + M - 56}" class="hl-t">A</text>`;
+  return `<svg viewBox="${-M} ${-M} ${W + 2 * M} ${H + 2 * M}" role="img" aria-label="Grundriss ${g.name}">${s}</svg>`;
+}
+
+function tabelle(g) {
+  const og = g.id !== "eg";
+  let sn = 0, sw = 0, rows = "";
+  g.raeume.forEach(r => {
+    const f = flaechen(g, r), [x0, y0, x1, y1] = r.r;
+    if (!r.aussen) { sn += f.netto; sw += f.wofl; }
+    rows += `<tr${r.aussen ? ' class="aussen"' : ""}><td>${r.name}${r.aussen ? " (außen)" : ""}</td><td class="z">${fmt(x1 - x0)} × ${fmt(y1 - y0)}</td><td class="z">${m2(f.netto)} m²</td>${og ? `<td class="z">${r.aussen ? "–" : m2(f.wofl) + " m²"}</td>` : ""}</tr>`;
+  });
+  rows += `<tr class="summe"><td>Summe innen</td><td></td><td class="z">${m2(sn)} m²</td>${og ? `<td class="z">${m2(sw)} m²</td>` : ""}</tr>`;
+  return `<table><thead><tr><th>Raum</th><th class="z">Maße (m)</th><th class="z">Grundfläche</th>${og ? '<th class="z">Wohnfläche*</th>' : ""}</tr></thead><tbody>${rows}</tbody></table>` +
+    (og ? `<p class="kote" style="font-size:.9rem;margin-top:6px">* Nach Wohnflächenverordnung: unter 1 m Raumhöhe zählt nicht, 1 bis 2 m zur Hälfte, ab 2 m voll.</p>` : "");
+}
+
+/* ---------- Schnitt A–A (bei x = 200) ---------- */
+function schnitt() {
+  const D = HAUS.dach, gel = HAUS.gelaende_z, B = H;
+  const Z = z => 1000 - z, X = y => y;
+  const r = (y0, z0, y1, z1, c) => `<rect x="${y0}" y="${n(Z(z1))}" width="${n(y1 - y0)}" height="${n(z1 - z0)}" class="${c}"/>`;
+  const l = (y0, z0, y1, z1, c) => `<line x1="${n(y0)}" y1="${n(Z(z0))}" x2="${n(y1)}" y2="${n(Z(z1))}" class="${c}"/>`;
+  const t = (y, z, s, c, extra = "") => `<text x="${n(y)}" y="${n(Z(z))}" class="${c}" ${extra}>${s}</text>`;
+  const zA = y => D.traufpunkt_aussen_z + TAN * Math.min(y, B - y);
+  let s = DEFS;
+  const L = -440, R = B + 330;
+  s += `<rect x="${L}" y="-60" width="${R - L}" height="1270" class="raum"/>`;
+  s += r(L + 60, gel - 80, R - 60, gel, "erdreich") + l(L + 60, gel, R - 60, gel, "boden");
+  // Decken
+  s += r(36.5, -25, B - 36.5, 0, "decke");
+  s += r(36.5, 285, B - 36.5, 310, "decke");
+  const yDg = (580 - (D.traufpunkt_aussen_z - D.dicke)) / TAN;
+  s += r(yDg, 560, B - yDg, 580, "decke");
+  // Außenwände mit Fenstern (Schnitt bei x=200 trifft Wohnzimmerfenster und Küchenfenster)
+  s += r(0, gel, 36.5, 85, "w-a") + r(0, 225, 36.5, D.traufpunkt_aussen_z, "w-a") + r(0, 85, 36.5, 225, "cut") + l(18.25, 85, 18.25, 225, "fen") + l(0, 85, 36.5, 85, "fen") + l(0, 225, 36.5, 225, "fen");
+  s += r(B - 36.5, gel, B, 110, "w-a") + r(B - 36.5, 220, B, D.traufpunkt_aussen_z, "w-a") + r(B - 36.5, 110, B, 220, "cut") + l(B - 18.25, 110, B - 18.25, 220, "fen") + l(B - 36.5, 110, B, 110, "fen") + l(B - 36.5, 220, B, 220, "fen");
+  // Mittelwand (Tür Küche–Wohnzimmer liegt bei x 240–330, also nicht im Schnitt)
+  s += r(560, -25, 584, 560, "w-t");
+  // Dach
+  const pa = [[-D.ueberstand, zA(0) - TAN * D.ueberstand], [D.first_y, zA(D.first_y)], [B + D.ueberstand, zA(0) - TAN * D.ueberstand]];
+  s += `<polyline points="${pa.map(p => n(X(p[0])) + "," + n(Z(p[1]))).join(" ")}" class="dach"/>`;
+  const pi = [[36.5, zA(36.5) - D.dicke], [D.first_y, zA(D.first_y) - D.dicke], [B - 36.5, zA(36.5) - D.dicke]];
+  s += `<polyline points="${pi.map(p => n(X(p[0])) + "," + n(Z(p[1]))).join(" ")}" class="dach-i"/>`;
+  // Räume
+  s += t(190, 120, "Wohnzimmer", "rn", 'text-anchor="middle"') + t(774, 120, "Küche", "rn", 'text-anchor="middle"');
+  s += t(300, 420, "Zimmer 1", "rn", 'text-anchor="middle"') + t(774, 420, "Zimmer 3", "rn", 'text-anchor="middle"');
+  s += t(500, 680, "Spitzboden", "rn", 'text-anchor="middle"');
+  s += t(130, 980, "Garten ←", "richtung", 'text-anchor="middle"') + t(B - 130, 980, "→ Straße", "richtung", 'text-anchor="middle"');
+  // Maßketten senkrecht
+  const ks = [];
+  const kz = (zs, pos, kante) => {
+    let o = `<line x1="${pos}" y1="${Z(zs[0])}" x2="${pos}" y2="${Z(zs[zs.length - 1])}" class="ml"/>`;
+    zs.forEach(z => o += `<line x1="${kante}" y1="${Z(z)}" x2="${pos + Math.sign(pos - kante) * 10}" y2="${Z(z)}" class="hl2"/><line x1="${pos - 7}" y1="${Z(z) + 7}" x2="${pos + 7}" y2="${Z(z) - 7}" class="mt"/>`);
+    for (let i = 0; i < zs.length - 1; i++) { const m = Z((zs[i] + zs[i + 1]) / 2), Lz = zs[i + 1] - zs[i]; o += `<text x="${pos - 7}" y="${n(m)}" class="${Lz < 60 ? "kl" : ""}" transform="rotate(-90 ${pos - 7} ${n(m)})">${fmt(Lz)}</text>`; }
+    return o;
+  };
+  const first = Math.round(zA(D.first_y));
+  ks.push(kz([gel, 0, 310, 580, first], -110, -20));
+  ks.push(kz([gel, first], -180, -20));
+  ks.push(kz([0, 285, 310, 560, 580], B + 150, B + 20));
+  // waagrecht
+  let kh = "";
+  const zs = [0, 36.5, 560, 584, B - 36.5, B], pos = Z(gel) + 90;
+  kh += `<line x1="0" y1="${pos}" x2="${B}" y2="${pos}" class="ml"/>`;
+  zs.forEach(y => kh += `<line x1="${y}" y1="${Z(gel) + 14}" x2="${y}" y2="${pos + 10}" class="hl2"/><line x1="${y - 7}" y1="${pos + 7}" x2="${y + 7}" y2="${pos - 7}" class="mt"/>`);
+  for (let i = 0; i < zs.length - 1; i++) kh += `<text x="${(zs[i] + zs[i + 1]) / 2}" y="${pos - 7}" class="${zs[i + 1] - zs[i] < 60 ? "kl" : ""}">${fmt(zs[i + 1] - zs[i])}</text>`;
+  s += `<g class="mass">${ks.join("")}${kh}</g>`;
+  // Koten
+  [[0, "±0,00 FFB EG"], [310, "+3,10 FFB DG"], [580, "+5,80 Spitzboden"], [first, kote(first) + " First"], [gel, kote(gel) + " Gelände"]].forEach(([z, s2]) => {
+    s += `<path d="M${-415} ${Z(z)} l10 -14 h-20 z" class="pfeil"/>` + t(-398, z + 6, s2, "kote-t");
+  });
+  s += t(B + 20, 400, "Kniestock 50", "klein") + l(B, 310, B, 360, "duenn");
+  return `<svg viewBox="${L} -60 ${R - L} 1270" role="img" aria-label="Querschnitt A–A">${s}</svg>`;
+}
+
+/* ---------- Seite füllen ---------- */
+HAUS.geschosse.forEach(g => {
+  document.getElementById("z-" + g.id).innerHTML = plan(g);
+  document.getElementById("f-" + g.id).innerHTML = tabelle(g);
+});
+document.getElementById("z-schnitt").innerHTML = schnitt();
+document.getElementById("json").textContent = JSON.stringify(HAUS, null, 1);
+
+const schalter = { "t-mass": "aus-mass", "t-hl": "aus-hl", "t-fl": "aus-fl" };
+Object.entries(schalter).forEach(([id, klasse]) => {
+  const el = document.getElementById(id);
+  el.addEventListener("change", () => document.querySelectorAll(".zeichnung svg").forEach(s => s.classList.toggle(klasse, !el.checked)));
+});
+document.getElementById("kopieren").addEventListener("click", () => {
+  const pre = document.getElementById("json"), info = document.getElementById("kopiert");
+  const fallback = () => { const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); sel.removeAllRanges(); sel.addRange(rg); info.textContent = "Text markiert. Jetzt kopieren."; };
+  try { navigator.clipboard.writeText(pre.textContent).then(() => info.textContent = "Kopiert.", fallback); } catch (e) { fallback(); }
+});
+</script>
