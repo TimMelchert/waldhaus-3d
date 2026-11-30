@@ -106,6 +106,10 @@ svg.aus-mass .mass{display:none}
 svg.aus-hl .hl,svg.aus-hl .hl0,svg.aus-hl .hl-t{display:none}
 svg.aus-fl .ra{display:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+/* Eingebettet im 3D-Modell: nur die Pläne, ohne Kopf und Anhang */
+.eingebettet .kopf,.eingebettet .sprung,.eingebettet .annahmen,.eingebettet #daten{display:none}
+.eingebettet .seite{padding-block:12px 40px;gap:16px}
+.eingebettet .zeichnung svg{min-width:0}
 </style>
 
 <main class="seite">
@@ -118,7 +122,7 @@ svg.aus-fl .ra{display:none}
   </header>
 
   <nav class="sprung" aria-label="Zu den Plänen">
-    <a href="#eg">Erdgeschoss</a><a href="#og">Dachgeschoss</a><a href="#dg">Spitzboden</a><a href="#schnitt">Schnitt A–A</a><a href="#daten">Daten fürs 3D-Modell</a>
+    <a href="#eg">Erdgeschoss</a><a href="#og">Dachgeschoss</a><a href="#dg">Spitzboden</a><a href="#schnitt">Schnitt A–A</a><a href="#daten">Daten fürs 3D-Modell</a><a href="3d.html">3D-Modell</a>
   </nav>
 
   <div class="steuer">
@@ -196,6 +200,7 @@ svg.aus-fl .ra{display:none}
 </main>
 
 <script type="module">
+if (new URLSearchParams(location.search).has('eingebettet')) document.documentElement.classList.add('eingebettet');
 /* ---------- Datensatz (cm). x: entlang der Gartenseite von links, y: von der Gartenseite zur Straße ---------- */
 const HAUS = await (await fetch("haus.json")).json();
 
