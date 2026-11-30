@@ -57,6 +57,7 @@ select{font:inherit;font-size:.95rem;min-height:44px;padding:0 8px;border:1px so
     <button type="button" id="b-begehen" aria-pressed="false">Begehen</button>
   </div>
   <div class="gruppe" role="group" aria-label="Geschosse zeigen">
+    <button type="button" data-ebene="-1" aria-pressed="false" title="Untergrund mit Zisterne">UG</button>
     <button type="button" data-ebene="0" aria-pressed="false">EG</button>
     <button type="button" data-ebene="1" aria-pressed="false">+ DG</button>
     <button type="button" data-ebene="2" aria-pressed="false">+ Spitzboden</button>
@@ -65,9 +66,9 @@ select{font:inherit;font-size:.95rem;min-height:44px;padding:0 8px;border:1px so
   <select id="ort" aria-label="Springen zu">
     <option value="">Springen zu …</option>
     <option value="garten">Garten</option>
-    <option value="kamin">Kaminzimmer</option>
-    <option value="diele">Diele</option>
-    <option value="balkon">Balkonzimmer</option>
+    <option value="eingang">Vor dem Windfang</option>
+    <option value="wohnzimmer">Wohnzimmer</option>
+    <option value="kueche">Küche</option>
     <option value="spitz">Spitzboden</option>
   </select>
   <button type="button" class="knopf" id="b-plaene" aria-pressed="false" aria-controls="plaene">Pläne</button>
@@ -156,23 +157,25 @@ startblick();
 const gehen = new Gehen(kamera, renderer.domElement, welt);
 window.waldhaus = { szene, kamera, welt, gehen }; // zum Prüfen in Tests
 const ORTE = {
-  // [x, Höhe, z, Blickrichtung] in Metern; z = −Plan-y, Blick 0 = zum Haus hin (Richtung Straße), π = zum Garten
-  garten: [6.72, -0.45, 5, 0], kamin: [6.0, 0, -4.2, Math.PI], diele: [9.3, 0, -8.6, Math.PI],
-  balkon: [6.7, 3.1, -3.9, Math.PI], spitz: [9.5, 5.8, -5.0, Math.PI / 2],
+  // [x, Höhe, z, Blickrichtung] in Metern; z = −Plan-y, Blick 0 = zum Haus hin (Richtung Straße), π = zum Garten, π/2 = nach links
+  garten: [6.72, -0.45, 5, 0], eingang: [16.4, -0.45, -6.5, Math.PI / 2], wohnzimmer: [11.5, 0, -3.5, Math.PI / 2],
+  kueche: [11.5, 3.1, -3.5, Math.PI / 2], spitz: [10.5, 5.8, -5.0, Math.PI / 2],
 };
 
 /* Bedienung */
 const hilfe = document.getElementById('hilfe');
 const touch = matchMedia('(pointer: coarse)').matches;
 const HILFE = {
-  umschauen: touch ? 'Ein Finger: drehen · zwei Finger: zoomen und schieben' : 'Ziehen: drehen · Mausrad: zoomen · rechte Maustaste: schieben',
-  begehen: touch ? 'Linke Hälfte ziehen: gehen · rechte Hälfte ziehen: umsehen' : 'W A S D oder Pfeiltasten: gehen · Maus ziehen: umsehen · Umschalttaste: schneller',
+  umschauen: touch ? 'Ein Finger: drehen · zwei Finger: zoomen und schieben · Tür antippen: öffnen' : 'Ziehen: drehen · Mausrad: zoomen · rechte Maustaste: schieben · Tür anklicken: öffnen',
+  begehen: touch ? 'Links ziehen: gehen · rechts ziehen: umsehen · Tür antippen: öffnen' : 'W A S D: gehen · Maus ziehen: umsehen · Tür anklicken: öffnen',
 };
 
 let ebene = 3;
+// n = −1: Untergrund (nur EG und Zisterne), 0 bis 3: Geschosse bis dahin
 function zeigeEbene(n) {
   ebene = n;
-  welt.ebenen.forEach((g, i) => g.visible = i <= n);
+  welt.ebenen.forEach((g, i) => g.visible = i <= Math.max(0, n));
+  welt.zeigeUntergrund(n === -1);
   document.querySelectorAll('[data-ebene]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.ebene === n)));
 }
 document.querySelectorAll('[data-ebene]').forEach(b => b.addEventListener('click', () => zeigeEbene(+b.dataset.ebene)));
@@ -220,7 +223,7 @@ let planId = 'eg';
 // Welches Geschoss gerade dran ist: beim Begehen nach der Fußhöhe, sonst nach den Geschoss-Knöpfen
 function geschossJetzt() {
   if (gehen.aktiv) return gehen.fuss.y < 2.5 ? 'eg' : gehen.fuss.y < 5.5 ? 'og' : 'dg';
-  return ['eg', 'og', 'dg', 'eg'][ebene];
+  return ['eg', 'og', 'dg', 'eg'][Math.max(0, ebene)];
 }
 function zeigePlan(id) {
   planId = id;
@@ -281,8 +284,24 @@ function standortZeichnen() {
 }
 
 const uhr = new THREE.Clock();
+/* Türen per Klick öffnen und schließen. Ein Klick ist ein kurzes Tippen ohne Ziehen. */
+const zeiger = new THREE.Raycaster(), druck = new Map();
+renderer.domElement.addEventListener('pointerdown', e => druck.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() }));
+renderer.domElement.addEventListener('pointerup', e => {
+  const d = druck.get(e.pointerId); druck.delete(e.pointerId);
+  if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 400) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  zeiger.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), kamera);
+  zeiger.far = 12;
+  // nur sichtbare Türen; die erste getroffene Fläche muss eine Tür sein (nicht durch Wände hindurch)
+  const treffer = zeiger.intersectObjects(welt.gruppe.children, true).find(t => sichtbar(t.object) && !(t.object.material && t.object.material.transparent));
+  if (treffer && treffer.object.userData.tuer) welt.tuerUmschalten(treffer.object.userData.tuer);
+});
+function sichtbar(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+
 renderer.setAnimationLoop(() => {
   const dt = Math.min(uhr.getDelta(), 0.05);
+  welt.bewegen(dt);
   if (gehen.aktiv) gehen.update(dt); else orbit.update();
   if (!plaene.hidden) standortZeichnen();
   renderer.render(szene, kamera);

@@ -94,6 +94,13 @@ function materialien() {
     kante: new THREE.MeshStandardMaterial({ color: 0xd8d2c8, roughness: .9 }),
     sockel: new THREE.MeshStandardMaterial({ color: 0x8a7f74, roughness: 1 }),
     weiss: new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .5 }),
+    tuer: new THREE.MeshStandardMaterial({ color: 0xece6da, roughness: .6 }),
+    haustuer: new THREE.MeshStandardMaterial({ color: 0x2f5a45, roughness: .5 }),
+    metall: new THREE.MeshStandardMaterial({ color: 0x55605a, roughness: .45, metalness: .5 }),
+    beton: new THREE.MeshStandardMaterial({ color: 0x9da3a2, roughness: .95 }),
+    rohrUG: new THREE.MeshStandardMaterial({ color: 0xb0603a, roughness: .7 }),
+    geraet: new THREE.MeshStandardMaterial({ color: 0xdfe2e0, roughness: .5 }),
+    dunkel: new THREE.MeshStandardMaterial({ color: 0x2b3236, roughness: .4 }),
     glas: new THREE.MeshStandardMaterial({ color: 0xa9c8d6, transparent: true, opacity: .28, roughness: .05, metalness: .1, side: THREE.DoubleSide, depthWrite: false }),
     gras: new THREE.MeshStandardMaterial({ map: gras, roughness: 1 }),
     stamm: new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 }),
@@ -112,6 +119,16 @@ function kiste(x0, y0, z0, x1, y1, z1, mat) {
   // Quader aus Plan-Maßen (cm)
   const m = mesh(new THREE.BoxGeometry((x1 - x0) * CM, (z1 - z0) * CM, (y1 - y0) * CM), mat);
   m.position.set((x0 + x1) / 2 * CM, (z0 + z1) / 2 * CM, -(y0 + y1) / 2 * CM);
+  return m;
+}
+
+// Rohr (Zylinder) zwischen zwei Punkten in Plan-Maßen [x, y, z] (cm)
+function rohr(a, b, radius, mat) {
+  const A = new THREE.Vector3(a[0] * CM, a[2] * CM, -a[1] * CM), Bv = new THREE.Vector3(b[0] * CM, b[2] * CM, -b[1] * CM);
+  const dir = Bv.clone().sub(A), len = dir.length();
+  const m = mesh(new THREE.CylinderGeometry(radius * CM, radius * CM, len, 12), mat);
+  m.position.copy(A).add(Bv).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
   return m;
 }
 
@@ -168,6 +185,7 @@ export function baueHaus(HAUS) {
   ['Erdgeschoss', 'Dachgeschoss', 'Spitzboden', 'Dach'].forEach((n, i) => ebenen[i].name = n);
   const umgebung = new THREE.Group();
   const boden = [];      // Flächen, auf denen man gehen kann
+  const tueren = [];     // Türblätter zum Öffnen
   const hindernis = [];  // Flächen, durch die man nicht gehen kann
 
   /* Wand mit Türen (als Aussparung unten) und Fenstern (als Löcher) */
@@ -216,9 +234,14 @@ export function baueHaus(HAUS) {
     const glas = new THREE.Mesh(new THREE.ShapeGeometry(oeffnungsPfad(o, THREE.Shape)), M.glas);
     glas.position.z = dicke / 2 * CM;
     g.add(glas); hindernis.push(glas);
-    if (!o.form) {
-      const a = o.a * CM, b = o.b * CM, u = o.unten * CM, ob = o.oben * CM, f = .06, t = .08, zm = dicke / 2 * CM;
-      const leiste = (w, h, x, y) => { const k = mesh(new THREE.BoxGeometry(w, h, t), M.weiss, false); k.position.set(x, y, zm); g.add(k); };
+    const a = o.a * CM, b = o.b * CM, u = o.unten * CM, ob = o.oben * CM, f = .06, t = .08, zm = dicke / 2 * CM;
+    const leiste = (w, h, x, y) => { const k = mesh(new THREE.BoxGeometry(w, h, t), M.weiss, false); k.position.set(x, y, zm); g.add(k); };
+    if (o.form) {
+      // Sprossenkreuz: senkrecht durch die Mitte, waagrecht etwas über der halben Höhe
+      const hoch = o.form === 'raute' ? (u + ob) / 2 : u + (ob - u) * .5;
+      leiste(f * .8, ob - u, (a + b) / 2, (u + ob) / 2);
+      leiste(b - a, f * .8, (a + b) / 2, hoch);
+    } else {
       leiste(b - a, f, (a + b) / 2, u + f / 2); leiste(b - a, f, (a + b) / 2, ob - f / 2);
       leiste(f, ob - u, a + f / 2, (u + ob) / 2); leiste(f, ob - u, b - f / 2, (u + ob) / 2);
       const felder = Math.max(1, Math.round((b - a) / .6));
@@ -239,7 +262,7 @@ export function baueHaus(HAUS) {
       if (!drin) return;
       const tuer = o.typ !== 'fenster';
       const unten = g.fussboden_z + (tuer ? 0 : o.bruestung);
-      out.push({ a: entlangX ? a0 : b0, b: entlangX ? a1 : b1, unten, oben: unten + o.h, tuer, form: o.form, typ: o.typ });
+      out.push({ a: entlangX ? a0 : b0, b: entlangX ? a1 : b1, unten, oben: unten + o.h, tuer, form: o.form, typ: o.typ, auf: o.auf, band: o.band });
     }));
     return out;
   }
@@ -266,6 +289,34 @@ export function baueHaus(HAUS) {
       wandStueck(w.r, z0, oben, oeffs, M.putz, ziel);
     }
     oeffs.filter(o => !o.tuer).forEach(o => fenster(w.r, o, ziel));
+    oeffs.filter(o => ['tuer', 'tuer2', 'haustuer'].includes(o.typ)).forEach(o => tuerBlatt(w.r, o, ziel));
+  }
+
+  /* Türblatt mit Drehpunkt am Band. Ein Klick öffnet oder schließt es (siehe tuerUmschalten). */
+  function tuerBlatt(r, o, ziel) {
+    const [x0, y0, x1, y1] = r, entlangX = (x1 - x0) >= (y1 - y0), dicke = entlangX ? y1 - y0 : x1 - x0;
+    // Wand-Koordinate z zeigt bei Wänden entlang x zur Gartenseite (−Plan-y), sonst nach +Plan-x
+    const seite = entlangX ? -(o.auf || 1) : (o.auf || 1);
+    const fluegel = o.typ === 'tuer2' ? [['a', o.a, (o.a + o.b) / 2], ['b', (o.a + o.b) / 2, o.b]] : [[o.band || 'a', o.a, o.b]];
+    const mat = o.typ === 'haustuer' ? M.haustuer : M.tuer;
+    const halter = new THREE.Group(); stelle(halter, r, entlangX); ziel.add(halter);
+    fluegel.forEach(([band, a, b]) => {
+      const breite = b - a - 2, e = band === 'a' ? 1 : -1, hoehe = o.oben - o.unten - 1;
+      const dreh = new THREE.Group();
+      dreh.position.set((band === 'a' ? a + 1 : b - 1) * CM, o.unten * CM, (seite > 0 ? dicke - 3 : 3) * CM);
+      halter.add(dreh);
+      const blatt = mesh(new THREE.BoxGeometry(breite * CM, hoehe * CM, .04), mat);
+      blatt.position.set(e * breite / 2 * CM, hoehe / 2 * CM, 0);
+      const griff = mesh(new THREE.BoxGeometry(.12, .025, .07), M.metall, false);
+      griff.position.set(e * (breite - 12) * CM, 105 * CM, 0);
+      dreh.add(blatt, griff);
+      neueTuer(dreh, blatt, Math.PI / 2 * -seite * e);
+    });
+  }
+  function neueTuer(dreh, blatt, winkelAuf) {
+    const t = { dreh, blatt, winkelAuf: winkelAuf * .95, offen: false, stand: 0 };
+    blatt.userData.tuer = t;
+    tueren.push(t); hindernis.push(blatt);
   }
 
   /* Decke oder Boden als Platte mit Löchern */
@@ -333,11 +384,11 @@ export function baueHaus(HAUS) {
   /* ===== Erdgeschoss ===== */
   const E = ebenen[0];
   // Sockel und Boden (bis Fertigfußboden ±0)
-  const sockel = kiste(0, 0, HAUS.gelaende_z, L, B, -2, M.sockel); E.add(sockel);
+  const sockel = kiste(0, 0, HAUS.gelaende_z, L, B, -2, M.sockel); E.add(sockel); boden.push(sockel); // auch unter Türschwellen
   platte([[36.5, 36.5], [L - 36.5, 36.5], [L - 36.5, B - 36.5], [36.5, B - 36.5]], [], 0, 2, E);
   platte([[380, 0], [965, 0], [965, 200], [380, 200]], [], 0, 2, E); // Boden Laubengang
-  // Stufen vor Laubengang und Haustür
-  [[380, -60, 965, 0], [860, B, 1000, B + 60]].forEach(([x0, y0, x1, y1]) => {
+  // Stufe vor dem Laubengang
+  [[380, -60, 965, 0]].forEach(([x0, y0, x1, y1]) => {
     const st = kiste(x0, y0, HAUS.gelaende_z, x1, y1, -22, M.sockel); E.add(st); boden.push(st);
   });
   eg.waende.forEach(w => wand(w, eg, 0, og.fussboden_z - 1, [eg], E));
@@ -354,11 +405,48 @@ export function baueHaus(HAUS) {
   // Treppe ins Dachgeschoss
   eg.treppen.forEach(t => {
     const [x0, y0, x1, y1] = t.r, n = t.steigungen, h = (og.fussboden_z - eg.fussboden_z) / n, a = (x1 - x0) / (n - 1);
+    const rueck = t.richtung === '-x';  // Antritt rechts, es geht nach links hoch
     for (let i = 0; i < n - 1; i++) {
-      const st = kiste(x0 + i * a, y0, Math.max(0, (i + 1) * h - 18), x0 + (i + 1) * a, y1, (i + 1) * h, M.holz);
+      const xa = rueck ? x1 - (i + 1) * a : x0 + i * a;
+      const st = kiste(xa, y0, Math.max(0, (i + 1) * h - 18), xa + a, y1, (i + 1) * h, M.holz);
       E.add(st); boden.push(st);
     }
   });
+  // Eingebauter Wandschrank
+  eg.extras.filter(e => e.typ === 'schrank').forEach(e => {
+    const sk = kiste(e.r[0], e.r[1], 0, e.r[2], e.r[3], e.h || 220, M.tuer); E.add(sk); hindernis.push(sk);
+  });
+  // Runder Windfang aus Backstein vor der Haustür am rechten Giebel
+  const WF = HAUS.aussen && HAUS.aussen.windfang;
+  if (WF && eg.extras.some(e => e.typ === 'windfang')) {
+    const rm = WF.radius - WF.wand / 2, hW = WF.hoehe, alpha = Math.asin(WF.tuer_breite / 2 / rm), schritt = Math.PI / 24;
+    for (let th = -Math.PI / 2 + schritt / 2; th < Math.PI / 2; th += schritt) {
+      const inTuer = Math.abs(th) < alpha;
+      const za = inTuer ? 215 : 0;
+      const seg = mesh(new THREE.BoxGeometry(rm * schritt * 1.08 * CM, (hW - za) * CM, WF.wand * CM), M.ziegelBand);
+      seg.position.set((WF.x + rm * Math.cos(th)) * CM, (za + hW) / 2 * CM, -(WF.y + rm * Math.sin(th)) * CM);
+      seg.rotation.y = th + Math.PI / 2;
+      E.add(seg); hindernis.push(seg);
+    }
+    const bodenWF = mesh(new THREE.CircleGeometry(WF.radius * CM, 24, -Math.PI / 2, Math.PI), M.sockel);
+    bodenWF.rotation.x = -Math.PI / 2; bodenWF.position.set(WF.x * CM, .001, -WF.y * CM);
+    const sockelWF = mesh(new THREE.CylinderGeometry(WF.radius * CM, WF.radius * CM, -HAUS.gelaende_z * CM, 24, 1, false, 0, Math.PI), M.sockel);
+    sockelWF.position.set(WF.x * CM, HAUS.gelaende_z / 2 * CM, -WF.y * CM);
+    const dachWF = mesh(new THREE.ConeGeometry((WF.radius + 18) * CM, .7, 24, 1, true, 0, Math.PI), M.dach.clone());
+    dachWF.material.side = THREE.DoubleSide;
+    dachWF.position.set(WF.x * CM, (hW + 35) * CM, -WF.y * CM);
+    E.add(bodenWF, sockelWF, dachWF); boden.push(bodenWF);
+    // Stufe vor der Windfangtür
+    const st = kiste(WF.x + rm * Math.cos(alpha), WF.y - 55, HAUS.gelaende_z, WF.x + WF.radius + 50, WF.y + 55, -22, M.sockel);
+    E.add(st); boden.push(st);
+    // Tür im Windfang: Blatt quer in der Öffnung, Band auf der Straßenseite, geht nach innen auf
+    const xT = WF.x + rm * Math.cos(alpha), breite = 2 * rm * Math.sin(alpha) - 2;
+    const dreh = new THREE.Group(); dreh.position.set(xT * CM, 0, -(WF.y + breite / 2) * CM);
+    const blatt = mesh(new THREE.BoxGeometry(.04, 212 * CM, breite * CM), M.haustuer);
+    blatt.position.set(0, 106 * CM, breite / 2 * CM);
+    dreh.add(blatt); E.add(dreh);
+    neueTuer(dreh, blatt, -Math.PI / 2);
+  }
 
   /* ===== Dachgeschoss ===== */
   const O = ebenen[1];
@@ -383,27 +471,29 @@ export function baueHaus(HAUS) {
       const st = kiste(x - 2, y - 2, z0 + 6, x + 2, y + 2, z0 + 95, M.weiss); O.add(st); hindernis.push(st);
     }
   });
-  // Bodentreppe (Klapptreppe) zum Spitzboden
-  const luke = dg.extras.find(e => e.typ === 'luke');
-  if (luke) {
-    const [lx0, ly0, lx1, ly1] = luke.r, n = 10, hoehe = (dg.fussboden_z - og.fussboden_z) / n, auftritt = 23;
+  // Wendeltreppe zum Spitzboden: Stufen als Tortenstücke um eine Mittelsäule, eine volle Runde
+  og.extras.filter(e => e.typ === 'wendeltreppe').forEach(e => {
+    const n = e.stufen || 14, hoehe = (dg.fussboden_z - og.fussboden_z) / n, winkel = 2 * Math.PI / n;
     for (let i = 0; i < n; i++) {
-      const xa = lx1 - (n - i) * auftritt;
-      const st = kiste(xa, ly0 + 5, og.fussboden_z + (i + 1) * hoehe - 4, xa + auftritt, ly1 - 5, og.fussboden_z + (i + 1) * hoehe, M.holz);
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0); sh.absarc(0, 0, e.r * CM, i * winkel, (i + 1) * winkel + .02, false); sh.lineTo(0, 0);
+      const st = mesh(new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false, curveSegments: 6 }), M.holz);
+      st.rotation.x = -Math.PI / 2;
+      st.position.set(e.x * CM, (og.fussboden_z + (i + 1) * hoehe - 5) * CM, -e.y * CM);
       O.add(st); boden.push(st);
     }
-    [ly0 + 2, ly1 - 8].forEach(y => {
-      const holm = mesh(new THREE.BoxGeometry(Math.hypot(n * auftritt, n * hoehe) * CM, .06, .06), M.holz);
-      holm.position.set((lx1 - n * auftritt / 2) * CM, (og.fussboden_z + n * hoehe / 2) * CM, -(y + 3) * CM);
-      holm.rotation.z = Math.atan2(n * hoehe, n * auftritt);
-      O.add(holm);
-    });
-  }
+    const saeule = mesh(new THREE.CylinderGeometry(.05, .05, (dg.fussboden_z - og.fussboden_z + 100) * CM, 12), M.metall);
+    saeule.position.set(e.x * CM, (og.fussboden_z + dg.fussboden_z + 100) / 2 * CM, -e.y * CM);
+    O.add(saeule);
+  });
 
   /* ===== Spitzboden ===== */
   const S = ebenen[2];
   const yDg = (dg.fussboden_z - (D.traufpunkt_aussen_z - D.dicke)) / TAN;
-  platte([[36.5, yDg], [L - 36.5, yDg], [L - 36.5, B - yDg], [36.5, B - yDg]], luke ? [luke.r] : [], dg.fussboden_z, dg.fussboden_z - og.fussboden_z - og.raumhoehe, S);
+  const dgLoecher = dg.extras.filter(e => e.loch).map(e => e.loch);
+  platte([[36.5, yDg], [L - 36.5, yDg], [L - 36.5, B - yDg], [36.5, B - yDg]], dgLoecher, dg.fussboden_z, dg.fussboden_z - og.fussboden_z - og.raumhoehe, S);
+  // Trennwände im Spitzboden (oben vom Dach begrenzt)
+  dg.waende.filter(w => !w.nur_grundriss && !w.zwerchgiebel).forEach(w => wand(w, dg, dg.fussboden_z - 2, D.first_z, [dg], S));
   // Zwerchhaus-Giebel mit Rautenfenster; Umriss folgt dem Spitzbogen des Zwerchhausdachs
   dg.waende.filter(w => w.zwerchgiebel).forEach(w => {
     const [x0, y0, x1, y1] = w.r, z0 = dg.fussboden_z - 2;
@@ -448,17 +538,18 @@ export function baueHaus(HAUS) {
   // Fledermausgauben: gewölbte Dachhaut über einem flachen Fenster
   (D.fledermausgauben || []).forEach(gb => {
     const xc = (gb.x0 + gb.x1) / 2, halb = (gb.x1 - gb.x0) / 2 + 45, yF = gb.front_y || 330, lang = 170, hoch = gb.hoehe || 45;
+    const sg = gb.seite === 'Straße' ? -1 : 1;  // Richtung zum First
     const wulst = t => hoch * Math.cos(Math.PI / 2 * Math.min(1, Math.abs(t))) ** 2;  // t = -1..1 quer
     const nu = 20, nv = 10, pos = [], uvs = [], idx = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const t = -1 + 2 * i / nu, v = j / nv;
-      const x = xc + t * halb, y = yF + v * lang;
+      const x = xc + t * halb, y = yF + sg * v * lang;
       pos.push(x * CM, (dachZ(y) + 2 + wulst(t) * (1 - v) ** 1.4) * CM, -y * CM);
       uvs.push(x * CM, y / cosD * CM);
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a = j * (nu + 1) + i, b2 = a + 1, c = a + nu + 1, d = c + 1;
-      idx.push(a, c, b2, b2, c, d);
+      if (sg > 0) idx.push(a, c, b2, b2, c, d); else idx.push(a, b2, c, b2, d, c);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -473,12 +564,73 @@ export function baueHaus(HAUS) {
       for (let i = 0; i <= nu; i++) { const t = -1 + 2 * i / nu; sp.push(new THREE.Vector2((xc + t * halb * breite) * CM, (z0 + Math.max(0, wulst(t * breite) - rand)) * CM)); }
       sp.push(new THREE.Vector2((xc + halb * breite) * CM, (z0 + rand / 2) * CM), new THREE.Vector2((xc - halb * breite) * CM, (z0 + rand / 2) * CM));
       const m = mesh(new THREE.ShapeGeometry(new THREE.Shape(sp.reverse())), mat, false);
-      m.position.z = -(yF - vor) * CM;
+      m.position.z = -(yF - sg * vor) * CM;
       R.add(m);
     };
     stirn(1, 0, Object.assign(M.weiss.clone(), { side: THREE.DoubleSide }), 0);
-    stirn(.6, 8, new THREE.MeshStandardMaterial({ color: 0x33424a, roughness: .1, metalness: .3, side: THREE.DoubleSide }), 1);
+    stirn(.6, 8, M.glas, 1);
+    // Sprossen wie Sonnenstrahlen: von unten Mitte strahlenförmig zum Bogen
+    for (const t of [-.8, -.48, -.16, .16, .48, .8]) {
+      const xa = xc, za = z0 + 4, xb = xc + t * halb * .6, zb = z0 + Math.max(4, wulst(t * .6) - 8);
+      const len = Math.hypot(xb - xa, zb - za);
+      const sp = mesh(new THREE.BoxGeometry(len * CM, .025, .025), M.weiss, false);
+      sp.position.set((xa + xb) / 2 * CM, (za + zb) / 2 * CM, -(yF - sg * 2) * CM);
+      sp.rotation.z = Math.atan2(zb - za, xb - xa);
+      R.add(sp);
+    }
+    const unten = mesh(new THREE.BoxGeometry(halb * 1.2 * CM, .04, .03), M.weiss, false);
+    unten.position.set(xc * CM, (z0 + 4) * CM, -(yF - sg * 2) * CM); R.add(unten);
   });
+
+  // Großes Dachfenster: Glas in einem dunklen Rahmen, flach auf der Dachfläche
+  (D.dachfenster || []).forEach(f => {
+    const ecken = [[f.x0, f.y0], [f.x1, f.y0], [f.x1, f.y1], [f.x0, f.y1]].map(([x, y]) => [x, y, dachZ(y) + 4]);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(ecken.flatMap(([x, y, z]) => [x * CM, z * CM, -y * CM]), 3));
+    geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeVertexNormals();
+    R.add(mesh(geo, new THREE.MeshStandardMaterial({ color: 0x5d7480, roughness: .05, metalness: .6, side: THREE.DoubleSide }), false));
+    for (let i = 0; i < 4; i++) R.add(rohr(ecken[i], ecken[(i + 1) % 4], 4, M.metall));
+  });
+
+  // Regenrinnen an den Traufen und Fallrohre an den Ecken
+  const rinneZ = dachZ(-u) - 6;
+  const rinnen = [[[-u, -u], [380, -u]], [[965, -u], [L + u, -u]], [[-u, B + u], [L + u, B + u]]];
+  rinnen.forEach(([a, b]) => R.add(rohr([a[0], a[1], rinneZ], [b[0], b[1], rinneZ], 7, M.metall)));
+  const fallrohre = ((D.regenrinnen && D.regenrinnen.fallrohre) || []).map(([x, seite]) => {
+    const garten = seite === 'Garten', yW = garten ? -8 : B + 8, yR = garten ? -u : B + u;
+    R.add(rohr([x, yW, HAUS.gelaende_z], [x, yW, rinneZ - 30], 5, M.metall));
+    R.add(rohr([x, yW, rinneZ - 30], [x, yR, rinneZ - 4], 5, M.metall));
+    return [x, yW];
+  });
+
+  /* ===== Untergrund: Zisterne mit Leitungen (nur in der Ebene „UG“ sichtbar) ===== */
+  const untergrund = new THREE.Group();
+  untergrund.name = 'Untergrund';
+  const ZI = HAUS.aussen && HAUS.aussen.zisterne;
+  if (ZI) {
+    const tank = mesh(new THREE.CylinderGeometry(ZI.radius * CM, ZI.radius * CM, (ZI.oben_z - ZI.unten_z) * CM, 32), M.beton);
+    tank.position.set(ZI.x * CM, (ZI.oben_z + ZI.unten_z) / 2 * CM, -ZI.y * CM);
+    const wasser = mesh(new THREE.CylinderGeometry((ZI.radius - 4) * CM, (ZI.radius - 4) * CM, (ZI.oben_z - ZI.unten_z) * .6 * CM, 32),
+      new THREE.MeshStandardMaterial({ color: 0x3f7fa0, transparent: true, opacity: .8 }));
+    wasser.position.set(ZI.x * CM, (ZI.unten_z + (ZI.oben_z - ZI.unten_z) * .3) * CM, -ZI.y * CM);
+    tank.material = M.beton.clone(); tank.material.transparent = true; tank.material.opacity = .55;
+    const hals = rohr([ZI.x, ZI.y, ZI.oben_z], [ZI.x, ZI.y, HAUS.gelaende_z - 2], 32, M.beton);
+    const deckel = mesh(new THREE.CylinderGeometry(.36, .36, .04, 24), M.metall);
+    deckel.position.set(ZI.x * CM, (HAUS.gelaende_z + 1) * CM, -ZI.y * CM);
+    untergrund.add(tank, wasser, hals);
+    E.add(deckel); // der Deckel liegt sichtbar in der Wiese
+    // Leitungen: von jedem Fallrohr senkrecht in die Erde, dann um das Haus zur Sammelleitung und in die Zisterne
+    const zL = ZI.leitung_z, yL = ZI.leitung_y;
+    fallrohre.forEach(([x, y]) => untergrund.add(rohr([x, y, HAUS.gelaende_z], [x, y, zL], 6, M.rohrUG)));
+    const xs = fallrohre.map(f => f[0]);
+    [Math.min(...xs), Math.max(...xs)].forEach(x => untergrund.add(rohr([x, -8, zL], [x, yL, zL], 6, M.rohrUG)));
+    untergrund.add(rohr([Math.min(...xs), yL, zL], [Math.max(...xs), yL, zL], 6, M.rohrUG));
+    untergrund.add(rohr([ZI.x, yL, zL], [ZI.x, ZI.y - ZI.radius, zL], 6, M.rohrUG));
+  }
+  untergrund.visible = false;
+
+  /* ===== Wärmepumpe hinter dem Haus ===== */
+  const WP = HAUS.aussen && HAUS.aussen.waermepumpe;
 
   /* ===== Umgebung: Wiese und Bäume ===== */
   const wiese = new THREE.Mesh(new THREE.CircleGeometry(60, 48), M.gras);
@@ -486,6 +638,16 @@ export function baueHaus(HAUS) {
   wiese.position.set(L / 2 * CM, HAUS.gelaende_z * CM, -B / 2 * CM);
   wiese.receiveShadow = true;
   umgebung.add(wiese); boden.push(wiese);
+  if (WP) {
+    const [x0, y0, x1, y1] = WP.r;
+    const koerper = kiste(x0, y0, HAUS.gelaende_z + 10, x1, y1, HAUS.gelaende_z + 10 + WP.h, M.geraet);
+    const fuesse = kiste(x0 + 5, y0 + 5, HAUS.gelaende_z, x1 - 5, y1 - 5, HAUS.gelaende_z + 10, M.sockel);
+    const luefter = mesh(new THREE.CylinderGeometry(.3, .3, .02, 28), M.dunkel);
+    luefter.rotation.x = Math.PI / 2;
+    luefter.position.set((x0 + x1) / 2 * CM - .15, (HAUS.gelaende_z + 10 + WP.h / 2) * CM, -(y1 + 1) * CM);
+    const leitung = rohr([x1 - 20, y0, HAUS.gelaende_z + 40], [x1 - 20, B, HAUS.gelaende_z + 40], 4, M.metall);
+    umgebung.add(koerper, fuesse, luefter, leitung); hindernis.push(koerper);
+  }
   const z = zufall(11);
   for (let i = 0; i < 46; i++) {
     const w = z() * Math.PI * 2, r = 13 + z() * 22;
@@ -500,6 +662,24 @@ export function baueHaus(HAUS) {
   }
 
   const gruppe = new THREE.Group();
-  gruppe.add(...ebenen, umgebung);
-  return { gruppe, ebenen, boden, hindernis, mitte: new THREE.Vector3(L / 2 * CM, 3, -B / 2 * CM) };
+  gruppe.add(...ebenen, umgebung, untergrund);
+
+  // Tür öffnen oder schließen; die Bewegung läuft in bewegen() weich ab
+  const tuerUmschalten = t => { t.offen = !t.offen; };
+  function bewegen(dt) {
+    tueren.forEach(t => {
+      const ziel = t.offen ? 1 : 0;
+      if (t.stand === ziel) return;
+      t.stand = ziel > t.stand ? Math.min(1, t.stand + dt * 2.5) : Math.max(0, t.stand - dt * 2.5);
+      t.dreh.rotation.y = t.winkelAuf * t.stand;
+    });
+  }
+  // Untergrund zeigen: Wiese wird durchsichtig, Zisterne und Leitungen erscheinen
+  function zeigeUntergrund(an) {
+    untergrund.visible = an;
+    M.gras.transparent = an; M.gras.opacity = an ? .3 : 1; M.gras.depthWrite = !an; M.gras.needsUpdate = true;
+    sockel.visible = !an;
+  }
+  return { gruppe, ebenen, boden, hindernis, tueren, tuerUmschalten, bewegen, zeigeUntergrund,
+    mitte: new THREE.Vector3(L / 2 * CM, 3, -B / 2 * CM) };
 }

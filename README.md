@@ -29,17 +29,21 @@ Die leere Datei `.nojekyll` sagt GitHub, dass die Dateien unverändert ausgelief
 - **Umschauen:** ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen, rechte Maustaste zum Schieben.
 - **Begehen:** W A S D oder Pfeiltasten zum Gehen, Maus ziehen zum Umsehen, Umschalttaste für schneller.
   Am Handy: linke Bildschirmhälfte ziehen zum Gehen, rechte Hälfte ziehen zum Umsehen.
-- **Springen zu:** setzt dich direkt in einen Raum.
+- **Springen zu:** setzt dich direkt an einen Ort (Garten, vor dem Windfang, Wohnzimmer, Küche, Spitzboden).
+- **Türen:** Klick (am Handy: Antippen) auf eine Tür öffnet oder schließt sie. Geschlossene Türen lassen sich nicht durchqueren.
+- **UG:** zeigt den Untergrund. Die Wiese wird durchsichtig, Zisterne und Regenwasser-Leitungen werden sichtbar.
+- **Pläne:** öffnet die Grundrisse im Seitenfeld; beim Begehen zeigt ein Punkt, wo du stehst.
 
 ## Wichtig zu den Maßen
 
 - Alle Maße sind aus zwei Fotos geschätzt (Gartentür ca. 2,10 m hoch als Maßstab). Abweichung etwa 10 bis 20 %.
 - Es gibt kein echtes Aufmaß und keine Fotos von Straßenseite und rechtem Giebel.
-- Die Aufteilung innen (Wände, Treppe, Küche, Bad) ist angenommen.
+- Die Aufteilung innen folgt einer Skizze aus dem Gedächtnis. Genaue Lage von Wänden, Türen und Treppen ist angepasst.
+- Zisterne (Lage, Größe) und Wärmepumpe (Lage) sind angenommen.
 
 ## Geplant
 
 1. ~~Datensatz in `haus.json` auslagern~~ (erledigt)
 2. ~~3D-Modell mit Wänden, Fenstern, Türen, Decken und Dach; begehbar~~ (erledigt)
 3. Möbel-Katalog zum Hineinziehen, Drehen und Verschieben.
-4. Fledermausgauben, Türblätter und Fensterläden im 3D-Modell.
+4. ~~Fledermausgauben, Türblätter~~ (erledigt); Fensterläden fehlen noch.
