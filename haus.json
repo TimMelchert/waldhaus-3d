@@ -13,10 +13,11 @@
     "first_y": 500,
     "first_z": 956,
     "ueberstand": 50,
-    "zwerchhaus": { "x0": 460, "x1": 930, "front_y": 200, "wand": 36.5, "traufe_innen_z": 573, "neigung_grad": 61 },
+    "aufschiebling": { "laenge": 150, "neigung_grad": 28, "hinweis": "Dach unten an der Traufe flacher, dadurch leicht geschwungen. Nur im 3D-Modell." },
+    "zwerchhaus": { "x0": 460, "x1": 930, "front_y": 200, "wand": 36.5, "traufe_innen_z": 573, "neigung_grad": 61, "bogen_fuss_z": 560, "ueberstand": 20 },
     "fledermausgauben": [
-      { "x0": 312, "x1": 432, "seite": "Garten" },
-      { "x0": 1018, "x1": 1138, "seite": "Garten" }
+      { "x0": 312, "x1": 432, "seite": "Garten", "front_y": 330, "hoehe": 45 },
+      { "x0": 1018, "x1": 1138, "seite": "Garten", "front_y": 330, "hoehe": 45 }
     ]
   },
   "geschosse": [
