@@ -125,7 +125,7 @@ const kamera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 2
 szene.add(new THREE.HemisphereLight(0xe6eef2, 0x55663f, 1.3));
 szene.add(new THREE.AmbientLight(0xffffff, 0.6));
 const sonne = new THREE.DirectionalLight(0xfff1dc, 2.4);
-sonne.position.set(-6, 22, -16);
+sonne.position.set(-2, 22, 12);  // Sonne von vorn links über dem Garten
 sonne.castShadow = true;
 sonne.shadow.mapSize.set(2048, 2048);
 Object.assign(sonne.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
@@ -148,7 +148,7 @@ orbit.minDistance = 3; orbit.maxDistance = 45;
 // Startblick schräg auf die Gartenseite; im Hochformat (Handy) weiter weg
 function startblick() {
   const f = kamera.aspect < 1 ? 1.9 : 1;
-  kamera.position.set(welt.mitte.x - 9 * f, 9 * f, welt.mitte.z - 19 * f);
+  kamera.position.set(welt.mitte.x - 9 * f, 9 * f, welt.mitte.z + 19 * f);
 }
 startblick();
 
@@ -156,8 +156,9 @@ startblick();
 const gehen = new Gehen(kamera, renderer.domElement, welt);
 window.waldhaus = { szene, kamera, welt, gehen }; // zum Prüfen in Tests
 const ORTE = {
-  garten: [6.72, -0.45, -5, Math.PI], kamin: [6.0, 0, 4.2, 0], diele: [9.3, 0, 8.6, 0],
-  balkon: [6.7, 3.1, 3.9, 0], spitz: [9.5, 5.8, 5.0, Math.PI / 2],
+  // [x, Höhe, z, Blickrichtung] in Metern; z = −Plan-y, Blick 0 = zum Haus hin (Richtung Straße), π = zum Garten
+  garten: [6.72, -0.45, 5, 0], kamin: [6.0, 0, -4.2, Math.PI], diele: [9.3, 0, -8.6, Math.PI],
+  balkon: [6.7, 3.1, -3.9, Math.PI], spitz: [9.5, 5.8, -5.0, Math.PI / 2],
 };
 
 /* Bedienung */
@@ -203,11 +204,15 @@ document.getElementById('ort').addEventListener('change', e => {
 });
 modus('umschauen');
 
-addEventListener('resize', () => {
-  kamera.aspect = innerWidth / innerHeight;
+// Ist das Planfeld am PC offen, bekommt das 3D-Bild nur den freien Teil links, damit das ganze Haus sichtbar bleibt
+function groesse() {
+  const breit = !plaene.hidden && innerWidth > 700 ? innerWidth - plaene.offsetWidth : innerWidth;
+  kamera.aspect = breit / innerHeight;
   kamera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+  renderer.setSize(breit, innerHeight);
+  hilfe.style.left = document.getElementById('fadenkreuz').style.left = breit / 2 + 'px';
+}
+addEventListener('resize', groesse);
 
 /* Pläne im Seitenfeld */
 const plaene = document.getElementById('plaene'), rahmen = document.getElementById('plan-rahmen');
@@ -268,9 +273,10 @@ function standortZeichnen() {
     ich.append(kegel, punkt);
     svg.append(ich);
   }
-  const x = gehen.fuss.x * 100, y = HAUS.umriss.breite_y - gehen.fuss.z * 100;
-  // Blick nach vorn ist in three.js (-sin, -cos); im Plan zeigt das nach (−sin, +cos) in Bildschirm-Richtung
-  const winkel = Math.atan2(Math.cos(gehen.drehung), -Math.sin(gehen.drehung)) * 180 / Math.PI + 90;
+  // Plan-y = −z; im Plan-Bild liegt der Garten unten (Bild-y = Breite − Plan-y)
+  const x = gehen.fuss.x * 100, y = HAUS.umriss.breite_y + gehen.fuss.z * 100;
+  // Blick nach vorn ist in three.js (−sin, −cos) in x/z; im Plan-Bild zeigt das nach (−sin, −cos), also Drehung um −Blickwinkel
+  const winkel = -gehen.drehung * 180 / Math.PI;
   ich.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${winkel.toFixed(1)})`);
 }
 
