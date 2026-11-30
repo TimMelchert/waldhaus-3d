@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Waldhaus 3D</title>
 <style>
-:root{--grund:#d5e0dc;--leiste:rgba(250,251,250,.92);--tinte:#1f2b2a;--tinte2:#5b6866;--linie:#b7c1be;--akzent:#2e6b5e;--akzent-t:#ffffff}
-@media (prefers-color-scheme:dark){:root{--leiste:rgba(24,32,32,.92);--tinte:#e2eae7;--tinte2:#9db0ab;--linie:#4f5c59;--akzent:#76c2ae;--akzent-t:#10201c}}
+:root{--grund:#d5e0dc;--feld:#f6f8f7;--leiste:rgba(250,251,250,.92);--tinte:#1f2b2a;--tinte2:#5b6866;--linie:#b7c1be;--akzent:#2e6b5e;--akzent-t:#ffffff}
+@media (prefers-color-scheme:dark){:root{--feld:#182020;--leiste:rgba(24,32,32,.92);--tinte:#e2eae7;--tinte2:#9db0ab;--linie:#4f5c59;--akzent:#76c2ae;--akzent-t:#10201c}}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--grund);color:var(--tinte);
   font-family:"Barlow",system-ui,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none}
 canvas{display:block;touch-action:none}
@@ -29,6 +29,17 @@ select{font:inherit;font-size:.95rem;min-height:44px;padding:0 8px;border:1px so
   background:rgba(0,0,0,.12);pointer-events:none}
 #fadenkreuz{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.85);
   box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+/* Seitenfeld mit den Grundrissen: am PC rechts neben dem 3D-Bild, am Handy über die ganze Fläche */
+.plaene{position:fixed;top:0;right:0;bottom:0;width:min(760px,55vw);display:flex;flex-direction:column;z-index:5;
+  background:var(--feld);border-left:1px solid var(--linie);box-shadow:-6px 0 18px rgba(0,0,0,.12);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.plaene-kopf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(10px,env(safe-area-inset-right,0px)) 8px 10px;border-bottom:1px solid var(--linie)}
+.plaene-kopf .titel{margin-right:auto}
+.plaene-kopf a,.knopf{font:inherit;font-size:.95rem;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
+  border:1px solid var(--linie);border-radius:3px;background:transparent;color:var(--tinte);text-decoration:none;cursor:pointer}
+.plaene iframe{flex:1;width:100%;border:0;background:#fff}
+.plaene-fuss{padding:6px 10px;font-size:.85rem;color:var(--tinte2);border-top:1px solid var(--linie)}
+@media (max-width:700px){.plaene{width:100%;border-left:0}}
 [hidden]{display:none!important}
 </style>
 <script type="importmap">
@@ -59,7 +70,23 @@ select{font:inherit;font-size:.95rem;min-height:44px;padding:0 8px;border:1px so
     <option value="balkon">Balkonzimmer</option>
     <option value="spitz">Spitzboden</option>
   </select>
+  <button type="button" class="knopf" id="b-plaene" aria-pressed="false" aria-controls="plaene">Pläne</button>
 </div>
+<aside class="plaene" id="plaene" aria-label="Grundrisse" hidden>
+  <div class="plaene-kopf">
+    <span class="titel">Pläne</span>
+    <div class="gruppe" role="group" aria-label="Plan wählen">
+      <button type="button" data-plan="eg" aria-pressed="true">EG</button>
+      <button type="button" data-plan="og" aria-pressed="false">DG</button>
+      <button type="button" data-plan="dg" aria-pressed="false">Spitzboden</button>
+      <button type="button" data-plan="schnitt" aria-pressed="false">Schnitt</button>
+    </div>
+    <a href="grundrisse.html" target="_blank" rel="noopener">Ganze Seite</a>
+    <button type="button" class="knopf" id="plaene-zu">Schließen</button>
+  </div>
+  <iframe id="plan-rahmen" title="Grundrisse"></iframe>
+  <div class="plaene-fuss" id="plaene-fuss">Beim Begehen zeigt der orange Punkt, wo du stehst und wohin du schaust.</div>
+</aside>
 <div class="laden" id="laden">Das Haus wird gebaut …</div>
 <div id="stick" hidden></div>
 <div id="fadenkreuz" hidden></div>
@@ -182,10 +209,76 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+/* Pläne im Seitenfeld */
+const plaene = document.getElementById('plaene'), rahmen = document.getElementById('plan-rahmen');
+let planId = 'eg';
+// Welches Geschoss gerade dran ist: beim Begehen nach der Fußhöhe, sonst nach den Geschoss-Knöpfen
+function geschossJetzt() {
+  if (gehen.aktiv) return gehen.fuss.y < 2.5 ? 'eg' : gehen.fuss.y < 5.5 ? 'og' : 'dg';
+  return ['eg', 'og', 'dg', 'eg'][ebene];
+}
+function zeigePlan(id) {
+  planId = id;
+  document.querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plan === id)));
+  if (!rahmen.src) { rahmen.src = 'grundrisse.html?eingebettet#' + id; return; }
+  hinScrollen();
+}
+function hinScrollen() {
+  const ziel = rahmen.contentDocument && rahmen.contentDocument.getElementById(planId);
+  if (ziel) ziel.scrollIntoView({ block: 'start' });
+}
+// Die Pläne werden erst nach dem Laden gezeichnet, darum danach noch einmal zum richtigen Plan springen
+rahmen.addEventListener('load', () => setTimeout(hinScrollen, 400));
+function plaeneZeigen(an) {
+  plaene.hidden = !an;
+  document.getElementById('b-plaene').setAttribute('aria-pressed', String(an));
+  if (an) zeigePlan(geschossJetzt());
+  if (!an) document.getElementById('b-plaene').focus();
+  setTimeout(() => dispatchEvent(new Event('resize')), 0);
+}
+document.getElementById('b-plaene').addEventListener('click', () => plaeneZeigen(plaene.hidden));
+document.getElementById('plaene-zu').addEventListener('click', () => plaeneZeigen(false));
+document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => zeigePlan(b.dataset.plan)));
+
+// Standort beim Begehen als Punkt mit Blickrichtung in den Grundriss malen (Plan-Maße in cm, y nach oben gespiegelt)
+const SVGNS = 'http://www.w3.org/2000/svg';
+let letztesGeschoss = null;
+function standortZeichnen() {
+  const doc = rahmen.contentDocument;
+  if (!doc) return;
+  doc.querySelectorAll('.ich').forEach(m => { if (!gehen.aktiv) m.remove(); });
+  if (!gehen.aktiv) return;
+  const g = geschossJetzt();
+  if (g !== letztesGeschoss) {
+    if (letztesGeschoss !== null && ['eg', 'og', 'dg'].includes(planId)) zeigePlan(g);
+    letztesGeschoss = g;
+  }
+  const svg = doc.querySelector('#z-' + g + ' svg');
+  if (!svg) return;
+  doc.querySelectorAll('.ich').forEach(m => { if (m.ownerSVGElement !== svg) m.remove(); });
+  let ich = svg.querySelector('.ich');
+  if (!ich) {
+    ich = doc.createElementNS(SVGNS, 'g'); ich.setAttribute('class', 'ich');
+    const kegel = doc.createElementNS(SVGNS, 'path');
+    kegel.setAttribute('d', 'M0 0 L-70 -150 A165 165 0 0 1 70 -150 Z');
+    kegel.setAttribute('style', 'fill:rgba(224,96,42,.25);stroke:none');
+    const punkt = doc.createElementNS(SVGNS, 'circle');
+    punkt.setAttribute('r', '22');
+    punkt.setAttribute('style', 'fill:#e0602a;stroke:#fff;stroke-width:5');
+    ich.append(kegel, punkt);
+    svg.append(ich);
+  }
+  const x = gehen.fuss.x * 100, y = HAUS.umriss.breite_y - gehen.fuss.z * 100;
+  // Blick nach vorn ist in three.js (-sin, -cos); im Plan zeigt das nach (−sin, +cos) in Bildschirm-Richtung
+  const winkel = Math.atan2(Math.cos(gehen.drehung), -Math.sin(gehen.drehung)) * 180 / Math.PI + 90;
+  ich.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${winkel.toFixed(1)})`);
+}
+
 const uhr = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(uhr.getDelta(), 0.05);
   if (gehen.aktiv) gehen.update(dt); else orbit.update();
+  if (!plaene.hidden) standortZeichnen();
   renderer.render(szene, kamera);
 });
 </script>
