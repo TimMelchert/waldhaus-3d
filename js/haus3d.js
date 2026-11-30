@@ -101,6 +101,8 @@ function materialien() {
     rohrUG: new THREE.MeshStandardMaterial({ color: 0xb0603a, roughness: .7 }),
     geraet: new THREE.MeshStandardMaterial({ color: 0xdfe2e0, roughness: .5 }),
     dunkel: new THREE.MeshStandardMaterial({ color: 0x2b3236, roughness: .4 }),
+    schicht: new THREE.MeshStandardMaterial({ color: 0x93432f, roughness: .95 }),
+    glasTuer: new THREE.MeshStandardMaterial({ color: 0xa9c8d6, transparent: true, opacity: .25, roughness: .05, side: THREE.DoubleSide, depthWrite: false }),
     glas: new THREE.MeshStandardMaterial({ color: 0xa9c8d6, transparent: true, opacity: .28, roughness: .05, metalness: .1, side: THREE.DoubleSide, depthWrite: false }),
     gras: new THREE.MeshStandardMaterial({ map: gras, roughness: 1 }),
     stamm: new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 }),
@@ -178,6 +180,12 @@ export function baueHaus(HAUS) {
     const e = Math.min(Math.abs(x - xmZ), hwZ);
     return zFuss + Math.sqrt(Math.max(0, rBogen * rBogen - (e + rBogen - hwZ) ** 2));
   }
+  // Dachhöhe über einem Punkt: Hauptdach, im Bereich des Zwerchhauses das höhere der beiden Dächer
+  function dachHoehe(x, y) {
+    const z = dachZ(y);
+    if (Math.abs(x - xmZ) < hwZ && y >= ZW.front_y - 20 && y <= B / 2) return Math.max(z, bogenZ(x));
+    return z;
+  }
   const M = materialien();
   const [eg, og, dg] = HAUS.geschosse;
 
@@ -194,15 +202,14 @@ export function baueHaus(HAUS) {
     const entlangX = (x1 - x0) >= (y1 - y0);
     const u0 = entlangX ? x0 : y0, u1 = entlangX ? x1 : y1, dicke = entlangX ? y1 - y0 : x1 - x0;
     // obere Kante: höchstens bis unter das Dach
+    // alle 10 cm abtasten, damit die Wand dem geschwungenen Dach und dem Bogen des Zwerchhauses folgt;
+    // maßgeblich ist die niedrigere der beiden Wandseiten
+    const hoeheBei = entlangX ? u => Math.min(dachHoehe(u, y0), dachHoehe(u, y1)) : u => Math.min(dachHoehe(x0, u), dachHoehe(x1, u));
     let kante;
-    if (entlangX) {
-      const t = Math.min(oben, dachZ(y0) - 3, dachZ(y1) - 3);
-      kante = [[u1, t], [u0, t]];
-    } else {
-      // alle 10 cm abtasten, damit die Wand dem geschwungenen Dach folgt
-      const us = new Set([u0, u1, B / 2].filter(u => u >= u0 && u <= u1));
+    {
+      const us = new Set([u0, u1, B / 2, xmZ].filter(u => u >= u0 && u <= u1));
       for (let u = Math.ceil(u0 / 10) * 10; u < u1; u += 10) us.add(u);
-      kante = [...us].sort((a, b) => b - a).map(u => [u, Math.min(oben, dachZ(u) - 3)]);
+      kante = [...us].sort((a, b) => b - a).map(u => [u, Math.min(oben, hoeheBei(u) - 3)]);
       // gleiche Höhen nacheinander zusammenfassen (weniger Punkte)
       kante = kante.filter((p, i) => i === 0 || i === kante.length - 1 || !(p[1] === kante[i - 1][1] && p[1] === kante[i + 1][1]));
     }
@@ -262,7 +269,7 @@ export function baueHaus(HAUS) {
       if (!drin) return;
       const tuer = o.typ !== 'fenster';
       const unten = g.fussboden_z + (tuer ? 0 : o.bruestung);
-      out.push({ a: entlangX ? a0 : b0, b: entlangX ? a1 : b1, unten, oben: unten + o.h, tuer, form: o.form, typ: o.typ, auf: o.auf, band: o.band });
+      out.push({ a: entlangX ? a0 : b0, b: entlangX ? a1 : b1, unten, oben: unten + o.h, tuer, form: o.form, typ: o.typ, auf: o.auf, band: o.band, seite: o.seite });
     }));
     return out;
   }
@@ -285,11 +292,51 @@ export function baueHaus(HAUS) {
       else { if (rp[1] <= .1) rp[1] = T; if (rp[3] >= B - .1) rp[3] = B - T; }
       wandStueck(rz, z0, oben, oeffs, z0 < 100 ? M.ziegelBand : M.ziegel, ziel);
       wandStueck(rp, z0, oben, oeffs, M.putz, ziel);
+      if (z0 < 100) bandschichten(w, oeffs, aussen, ziel);
+      if (w.typ === 'k' && entlangX) keil(w.r, aussen, ziel);
     } else {
       wandStueck(w.r, z0, oben, oeffs, M.putz, ziel);
     }
     oeffs.filter(o => !o.tuer).forEach(o => fenster(w.r, o, ziel));
     oeffs.filter(o => ['tuer', 'tuer2', 'haustuer'].includes(o.typ)).forEach(o => tuerBlatt(w.r, o, ziel));
+  }
+
+  /* Keil auf dem Kniestock: schließt die Lücke zwischen Mauerkrone und Dach (das Dach steigt über der Wanddicke an) */
+  function keil(r, aussen, ziel) {
+    const [x0, y0, x1, y1] = r, yA = aussen === '-y' ? y0 : y1, yI = aussen === '-y' ? y1 : y0;
+    const zA = dachZ(yA) - 3, zI = dachZ(yI) - 3;
+    if (zI - zA < 1) return;
+    const pts = [[yA, zA], [yI, zA], [yI, zI]];
+    if (yI < yA) pts.reverse();   // Umlaufsinn gleich halten
+    const s = new THREE.Shape(pts.map(([y, z]) => new THREE.Vector2(y * CM, z * CM)));
+    const m = mesh(new THREE.ExtrudeGeometry(s, { depth: (x1 - x0) * CM, bevelEnabled: false }), M.ziegel);
+    stelle(m, r, false);
+    ziel.add(m);
+  }
+
+  /* Bandschichten: alle 50 cm ragt eine Ziegelschicht 2 cm aus der Außenwand (nur Erdgeschoss) */
+  function bandschichten(w, oeffs, aussen, ziel) {
+    const BS = D.bandschichten; if (!BS) return;
+    const [x0, y0, x1, y1] = w.r, entlangX = (x1 - x0) >= (y1 - y0), V = BS.vorsprung;
+    let u0 = entlangX ? x0 : y0, u1 = entlangX ? x1 : y1;
+    if (w.baender_bis !== undefined) u1 = Math.min(u1, w.baender_bis);
+    const max = entlangX ? L : B;
+    if (u0 <= .1) u0 -= V;
+    if (u1 >= max - .1) u1 += V;   // an den Hausecken stoßen die Schichten zusammen
+    for (let z = BS.abstand; z < og.fussboden_z - 10; z += BS.abstand) {
+      const za = z - BS.hoehe;
+      const luecken = oeffs.filter(o => o.unten < z && o.oben > za).map(o => [o.a, o.b]).sort((p, q) => p[0] - q[0]);
+      let a = u0;
+      [...luecken, [u1, u1]].forEach(([la, lb]) => {
+        const b = Math.min(la, u1);
+        if (b - a > 1) {
+          const k = aussen === '-y' ? kiste(a, y0 - V, za, b, y0, z, M.schicht) : aussen === '+y' ? kiste(a, y1, za, b, y1 + V, z, M.schicht)
+            : aussen === '-x' ? kiste(x0 - V, a, za, x0, b, z, M.schicht) : kiste(x1, a, za, x1 + V, b, z, M.schicht);
+          ziel.add(k);
+        }
+        a = Math.max(a, lb);
+      });
+    }
   }
 
   /* Türblatt mit Drehpunkt am Band. Ein Klick öffnet oder schließt es (siehe tuerUmschalten). */
@@ -299,23 +346,32 @@ export function baueHaus(HAUS) {
     const seite = entlangX ? -(o.auf || 1) : (o.auf || 1);
     const fluegel = o.typ === 'tuer2' ? [['a', o.a, (o.a + o.b) / 2], ['b', (o.a + o.b) / 2, o.b]] : [[o.band || 'a', o.a, o.b]];
     const mat = o.typ === 'haustuer' ? M.haustuer : M.tuer;
+    const glas = o.typ === 'tuer2' || (o.seite && o.typ === 'tuer');   // Türen nach draußen (Balkon, Laubengang) aus Glas
     const halter = new THREE.Group(); stelle(halter, r, entlangX); ziel.add(halter);
     fluegel.forEach(([band, a, b]) => {
       const breite = b - a - 2, e = band === 'a' ? 1 : -1, hoehe = o.oben - o.unten - 1;
       const dreh = new THREE.Group();
       dreh.position.set((band === 'a' ? a + 1 : b - 1) * CM, o.unten * CM, (seite > 0 ? dicke - 3 : 3) * CM);
       halter.add(dreh);
-      const blatt = mesh(new THREE.BoxGeometry(breite * CM, hoehe * CM, .04), mat);
+      const blatt = mesh(new THREE.BoxGeometry(breite * CM, hoehe * CM, .04), glas ? M.glasTuer : mat, !glas);
       blatt.position.set(e * breite / 2 * CM, hoehe / 2 * CM, 0);
       const griff = mesh(new THREE.BoxGeometry(.12, .025, .07), M.metall, false);
       griff.position.set(e * (breite - 12) * CM, 105 * CM, 0);
       dreh.add(blatt, griff);
+      if (glas) {
+        // weißer Rahmen mit Sprossenkreuz um das Glas
+        const rahmen = (bw, bh, x, y) => { const k = mesh(new THREE.BoxGeometry(bw * CM, bh * CM, .05), M.weiss); k.position.set(x * CM, y * CM, 0); k.userData.tuer = blatt; dreh.add(k); };
+        rahmen(breite, 7, e * breite / 2, 3.5); rahmen(breite, 7, e * breite / 2, hoehe - 3.5);
+        rahmen(7, hoehe, e * 3.5, hoehe / 2); rahmen(7, hoehe, e * (breite - 3.5), hoehe / 2);
+        rahmen(breite, 4, e * breite / 2, hoehe * .45); rahmen(4, hoehe, e * breite / 2, hoehe / 2);
+      }
       neueTuer(dreh, blatt, Math.PI / 2 * -seite * e);
     });
   }
   function neueTuer(dreh, blatt, winkelAuf) {
     const t = { dreh, blatt, winkelAuf: winkelAuf * .95, offen: false, stand: 0 };
     blatt.userData.tuer = t;
+    dreh.children.forEach(k => { if (k.userData.tuer === blatt) k.userData.tuer = t; });  // auch der Rahmen öffnet die Tür
     tueren.push(t); hindernis.push(blatt);
   }
 
@@ -456,7 +512,7 @@ export function baueHaus(HAUS) {
   og.waende.forEach(w => {
     const z0 = og.fussboden_z - 2;
     if (w.giebel) wand(w, og, z0, D.first_z + 50, [og, dg], O);
-    else wand(w, og, z0, w.typ === 'k' ? og.fussboden_z + (w.h || 50) : dg.fussboden_z - 1, [og], O);
+    else wand(w, og, z0, w.typ === 'k' ? D.first_z : dg.fussboden_z - 1, [og], O);  // Kniestock bis unters Dach
   });
   // Balkongeländer und Treppengeländer
   og.extras.filter(e => e.typ === 'gelaender').forEach(e => {
@@ -522,12 +578,23 @@ export function baueHaus(HAUS) {
   for (let i = 0; i <= 24; i++) { const x = xmZ - hwZ + i * hwZ / 12; kehle.push([x, Math.min(D.first_y, kehleY(x))]); }
   kehle[12][1] = D.first_y;
   // Gartenseite, mit Ausschnitt für Balkon und Zwerchhaus
-  dachflaeche([[-u, -u], [380, -u], [380, F], [xmZ - hwZ, F], ...kehle, [xmZ + hwZ, F], [965, F], [965, -u],
+  dachflaeche([[-u, -u], [xmZ - hwZ, -u], [xmZ - hwZ, F], ...kehle, [xmZ + hwZ, F], [xmZ + hwZ, -u],
     [L + u, -u], [L + u, D.first_y], [-u, D.first_y]],
   (x, y) => dachZ(y), (x, y) => [x, y / cosD], R, 'y', yTeile);
-  // Straßenseite (gespiegelt)
-  dachflaeche([[-u, D.first_y], [L + u, D.first_y], [L + u, B + u], [-u, B + u]],
-    (x, y) => dachZ(y), (x, y) => [x, (B - y) / cosD], R, 'y', yTeile.map(y => B - y).reverse());
+  // Straßenseite (gespiegelt), mit Löchern für die Dachfenster: Fläche in Rechtecke um die Fenster zerlegen
+  const fensterS = (D.dachfenster || []).filter(f => f.seite === 'Straße');
+  const teileS = [[-u, D.first_y, L + u, B + u]];
+  fensterS.forEach(f => {
+    for (let i = teileS.length - 1; i >= 0; i--) {
+      const [a0, b0, a1, b1] = teileS[i];
+      if (f.x1 <= a0 || f.x0 >= a1 || f.y1 <= b0 || f.y0 >= b1) continue;
+      teileS.splice(i, 1,
+        ...[[a0, b0, f.x0, b1], [f.x1, b0, a1, b1], [Math.max(a0, f.x0), b0, Math.min(a1, f.x1), f.y0], [Math.max(a0, f.x0), f.y1, Math.min(a1, f.x1), b1]]
+          .filter(([p0, q0, p1, q1]) => p1 - p0 > .5 && q1 - q0 > .5));
+    }
+  });
+  teileS.forEach(([a0, b0, a1, b1]) => dachflaeche([[a0, b0], [a1, b0], [a1, b1], [a0, b1]],
+    (x, y) => dachZ(y), (x, y) => [x, (B - y) / cosD], R, 'y', yTeile.map(y => B - y).reverse()));
   // Zwerchhaus: gebogene Fläche, in schmale Streifen entlang x geteilt
   for (let i = 0; i < 24; i++) {
     const xa = xmZ - hwZ + i * hwZ / 12, xb = xa + hwZ / 12;
@@ -588,13 +655,15 @@ export function baueHaus(HAUS) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(ecken.flatMap(([x, y, z]) => [x * CM, z * CM, -y * CM]), 3));
     geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeVertexNormals();
-    R.add(mesh(geo, new THREE.MeshStandardMaterial({ color: 0x5d7480, roughness: .05, metalness: .6, side: THREE.DoubleSide }), false));
-    for (let i = 0; i < 4; i++) R.add(rohr(ecken[i], ecken[(i + 1) % 4], 4, M.metall));
+    R.add(mesh(geo, M.glas, false));   // durchsichtiges Glas im Loch der Dachfläche
+    for (let i = 0; i < 4; i++) R.add(rohr(ecken[i], ecken[(i + 1) % 4], 5, M.metall));
+    const xm = (f.x0 + f.x1) / 2;   // Sprosse in der Mitte
+    R.add(rohr([xm, f.y0, dachZ(f.y0) + 4], [xm, f.y1, dachZ(f.y1) + 4], 3, M.metall));
   });
 
   // Regenrinnen an den Traufen und Fallrohre an den Ecken
   const rinneZ = dachZ(-u) - 6;
-  const rinnen = [[[-u, -u], [380, -u]], [[965, -u], [L + u, -u]], [[-u, B + u], [L + u, B + u]]];
+  const rinnen = [[[-u, -u], [xmZ - hwZ, -u]], [[xmZ + hwZ, -u], [L + u, -u]], [[-u, B + u], [L + u, B + u]]];
   rinnen.forEach(([a, b]) => R.add(rohr([a[0], a[1], rinneZ], [b[0], b[1], rinneZ], 7, M.metall)));
   const fallrohre = ((D.regenrinnen && D.regenrinnen.fallrohre) || []).map(([x, seite]) => {
     const garten = seite === 'Garten', yW = garten ? -8 : B + 8, yR = garten ? -u : B + u;

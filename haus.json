@@ -22,7 +22,7 @@
       { "x0": 1018, "x1": 1138, "seite": "Straße", "front_y": 670, "hoehe": 45 }
     ],
     "dachfenster": [
-      { "x0": 665, "x1": 785, "y0": 708, "y1": 811, "seite": "Straße", "name": "großes Dachfenster" }
+      { "x0": 665, "x1": 905, "y0": 640, "y1": 811, "seite": "Straße", "name": "großes Dachfenster (durchsichtig)" }
     ],
     "regenrinnen": {
       "fallrohre": [
@@ -31,7 +31,8 @@
         [15, "Straße"],
         [1435, "Straße"]
       ]
-    }
+    },
+    "bandschichten": { "abstand": 50, "hoehe": 6.25, "vorsprung": 2, "hinweis": "im Erdgeschoss ragt alle 50 cm eine Ziegelschicht 2 cm vor" }
   },
   "geschosse": [
     {
@@ -43,26 +44,27 @@
       "waende": [
         { "r": [0, 0, 343.5, 36.5], "typ": "a" },
         { "r": [1001.5, 0, 1450, 36.5], "typ": "a" },
-        { "r": [343.5, 0, 380, 560], "typ": "a", "aussen": "+x" },
-        { "r": [965, 0, 1001.5, 236.5], "typ": "a", "aussen": "-x" },
+        { "r": [343.5, 0, 380, 560], "typ": "a", "aussen": "+x", "baender_bis": 200 },
+        { "r": [965, 0, 1001.5, 236.5], "typ": "a", "aussen": "-x", "baender_bis": 200 },
         { "r": [380, 200, 965, 236.5], "typ": "a" },
         { "r": [0, 963.5, 1450, 1000], "typ": "a" },
         { "r": [0, 0, 36.5, 1000], "typ": "a" },
         { "r": [1413.5, 0, 1450, 1000], "typ": "a" },
         { "r": [36.5, 560, 1413.5, 584], "typ": "t" },
         { "r": [400, 584, 411.5, 963.5], "typ": "i" },
-        { "r": [820, 688.5, 831.5, 963.5], "typ": "i" },
-        { "r": [831.5, 688.5, 1001.5, 700], "typ": "i" },
+        { "r": [800, 780, 811.5, 963.5], "typ": "i" },
+        { "r": [811.5, 780, 1001.5, 791.5], "typ": "i" },
         { "r": [1001.5, 700, 1025.5, 963.5], "typ": "t" }
       ],
       "oeffnungen": [
         { "typ": "fenster", "r": [90, 0, 280, 36.5], "seite": "G", "bruestung": 85, "h": 140 },
         { "typ": "fenster", "r": [608, 200, 783, 236.5], "seite": "G", "bruestung": 85, "h": 140 },
+        { "typ": "tuer", "r": [860, 200, 955, 236.5], "seite": "G", "h": 210, "auf": 1, "band": "b", "name": "Tür unter dem Balkon" },
         { "typ": "fenster", "r": [1080, 0, 1320, 36.5], "seite": "G", "bruestung": 85, "h": 140 },
         { "typ": "fenster", "r": [0, 220, 36.5, 340], "seite": "L", "bruestung": 85, "h": 125 },
         { "typ": "fenster", "r": [0, 760, 36.5, 860], "seite": "L", "bruestung": 110, "h": 110 },
         { "typ": "fenster", "r": [1413.5, 220, 1450, 380], "seite": "R", "bruestung": 85, "h": 140 },
-        { "typ": "haustuer", "r": [1413.5, 605, 1450, 695], "seite": "R", "h": 215, "auf": -1, "band": "a", "name": "Haustür (im Windfang)" },
+        { "typ": "durchgang", "r": [1413.5, 605, 1450, 695], "seite": "R", "h": 215, "name": "Öffnung zum Windfang" },
         { "typ": "fenster", "r": [1413.5, 800, 1450, 900], "seite": "R", "bruestung": 100, "h": 110 },
         { "typ": "fenster", "r": [150, 963.5, 270, 1000], "seite": "S", "bruestung": 110, "h": 110 },
         { "typ": "fenster", "r": [890, 963.5, 950, 1000], "seite": "S", "bruestung": 150, "h": 60 },
@@ -71,7 +73,7 @@
         { "typ": "tuer", "r": [343.5, 250, 380, 340], "h": 201, "auf": 1, "band": "a" },
         { "typ": "tuer", "r": [400, 690, 411.5, 775], "h": 201, "auf": -1, "band": "a" },
         { "typ": "tuer", "r": [870, 560, 960, 584], "h": 201, "auf": -1, "band": "b" },
-        { "typ": "tuer", "r": [910, 688.5, 990, 700], "h": 201, "auf": 1, "band": "b" }
+        { "typ": "tuer", "r": [900, 780, 980, 791.5], "h": 201, "auf": 1, "band": "b" }
       ],
       "raeume": [
         { "name": "Arbeitszimmer", "r": [36.5, 36.5, 343.5, 560], "text": [190, 330], "hinweis": "mit Bücherschränken" },
@@ -86,10 +88,10 @@
         {
           "name": "Flur",
           "r": [411.5, 584, 1001.5, 963.5],
-          "minus": [[820, 688.5, 1001.5, 963.5]],
-          "text": [610, 790]
+          "minus": [[800, 780, 1001.5, 963.5]],
+          "text": [600, 760]
         },
-        { "name": "WC", "r": [831.5, 700, 1001.5, 963.5] },
+        { "name": "WC", "r": [811.5, 791.5, 1001.5, 963.5] },
         { "name": "Eingang", "r": [1025.5, 584, 1413.5, 963.5] }
       ],
       "treppen": [
@@ -127,19 +129,21 @@
         { "r": [1413.5, 0, 1450, 1000], "typ": "a", "giebel": true },
         { "r": [36.5, 560, 1413.5, 584], "typ": "t" },
         { "r": [866, 584, 877.5, 963.5], "typ": "i" },
-        { "r": [36.5, 790, 866, 801.5], "typ": "i" }
+        { "r": [280, 684, 866, 695.5], "typ": "i" },
+        { "r": [268.5, 695.5, 280, 801.5], "typ": "i" },
+        { "r": [36.5, 790, 268.5, 801.5], "typ": "i" }
       ],
       "oeffnungen": [
         { "typ": "tuer2", "r": [608, 200, 783, 236.5], "seite": "G", "h": 215, "auf": 1, "name": "Balkontür" },
         { "typ": "fenster", "r": [0, 300, 36.5, 420], "seite": "L", "bruestung": 90, "h": 130 },
         { "typ": "fenster", "r": [0, 640, 36.5, 740], "seite": "L", "bruestung": 90, "h": 120 },
-        { "typ": "fenster", "r": [0, 840, 36.5, 920], "seite": "L", "bruestung": 100, "h": 90 },
+        { "typ": "fenster", "r": [0, 830, 36.5, 890], "seite": "L", "bruestung": 80, "h": 70 },
         { "typ": "fenster", "r": [1413.5, 300, 1450, 420], "seite": "R", "bruestung": 90, "h": 130 },
         { "typ": "fenster", "r": [1413.5, 680, 1450, 800], "seite": "R", "bruestung": 90, "h": 130 },
         { "typ": "tuer", "r": [343.5, 460, 380, 550], "h": 201, "auf": -1, "band": "b" },
         { "typ": "durchgang", "r": [380, 560, 450, 584], "h": 210 },
         { "typ": "tuer", "r": [900, 560, 990, 584], "h": 201, "auf": -1, "band": "b" },
-        { "typ": "tuer", "r": [300, 790, 380, 801.5], "h": 201, "auf": 1, "band": "a" }
+        { "typ": "tuer", "r": [300, 684, 380, 695.5], "h": 201, "auf": 1, "band": "a" }
       ],
       "raeume": [
         { "name": "Schlafzimmer", "r": [36.5, 36.5, 343.5, 560], "text": [190, 330] },
@@ -152,15 +156,15 @@
           "hinweis": "mit Esstisch"
         },
         { "name": "Wendeltreppe", "r": [36.5, 584, 280, 790], "klein": true, "ohne_beschriftung": true },
+        { "name": "Zimmer 1", "r": [877.5, 584, 1413.5, 963.5], "text": [1145, 760], "hinweis": "Nutzung unsicher" },
+        { "name": "Podest", "r": [280, 584, 450, 684], "klein": true, "ohne_beschriftung": true },
         {
-          "name": "Flur",
-          "r": [280, 584, 866, 790],
-          "minus": [[450, 584, 866, 684]],
-          "text": [640, 737],
-          "klein": true
-        },
-        { "name": "Bad", "r": [36.5, 801.5, 866, 963.5], "text": [450, 890] },
-        { "name": "Zimmer 1", "r": [877.5, 584, 1413.5, 963.5], "text": [1145, 760], "hinweis": "Nutzung unsicher" }
+          "name": "Bad",
+          "r": [36.5, 695.5, 866, 963.5],
+          "minus": [[36.5, 695.5, 280, 801.5]],
+          "text": [560, 840],
+          "hinweis": "großes Bad, L-förmig"
+        }
       ],
       "treppen": [
         { "r": [450, 584, 866, 684], "steigungen": 17, "richtung": "-x", "text": "Luftraum Treppe", "art": "loch" }
@@ -169,11 +173,7 @@
         { "typ": "kamin", "r": [380, 380, 440, 440] },
         {
           "typ": "gelaender",
-          "pts": [[380, 8], [965, 8]]
-        },
-        {
-          "typ": "gelaender",
-          "pts": [[450, 684], [866, 684]]
+          "pts": [[440, 8], [950, 8]]
         },
         { "typ": "wendeltreppe", "x": 158, "y": 690, "r": 90, "stufen": 14, "text": "Wendeltreppe" }
       ],
@@ -194,27 +194,32 @@
         { "r": [0, 185, 36.5, 815], "typ": "a", "nur_grundriss": true },
         { "r": [1413.5, 185, 1450, 815], "typ": "a", "nur_grundriss": true },
         { "r": [460, 200, 930, 236.5], "typ": "a", "zwerchgiebel": true },
-        { "r": [640, 368.5, 651.5, 794], "typ": "i" },
-        { "r": [275, 206, 286.5, 368.5], "typ": "i" },
-        { "r": [286.5, 357, 651.5, 368.5], "typ": "i" },
-        { "r": [640, 236.5, 651.5, 357], "typ": "i" }
+        { "r": [485, 236.5, 496.5, 481.5], "typ": "i" },
+        { "r": [893.5, 236.5, 905, 481.5], "typ": "i" },
+        { "r": [485, 470, 905, 481.5], "typ": "i" },
+        { "r": [640, 481.5, 651.5, 794], "typ": "i" }
       ],
       "oeffnungen": [
         { "typ": "fenster", "r": [0, 440, 36.5, 560], "seite": "L", "bruestung": 120, "h": 100, "name": "Rundbogenfenster", "form": "rundbogen" },
         { "typ": "fenster", "r": [1413.5, 440, 1450, 560], "seite": "R", "bruestung": 120, "h": 100, "name": "Rundbogenfenster (angenommen)", "form": "rundbogen" },
         { "typ": "fenster", "r": [655, 200, 735, 236.5], "seite": "G", "bruestung": 100, "h": 80, "name": "Rautenfenster", "form": "raute" },
-        { "typ": "tuer", "r": [640, 390, 651.5, 470], "h": 195, "auf": 1, "band": "a" },
-        { "typ": "tuer", "r": [440, 357, 515, 368.5], "h": 195, "auf": -1, "band": "a" }
+        { "typ": "tuer", "r": [655, 470, 735, 481.5], "h": 200, "auf": -1, "band": "a" },
+        { "typ": "tuer", "r": [640, 520, 651.5, 600], "h": 200, "auf": 1, "band": "a" }
       ],
       "raeume": [
         {
           "name": "Flur",
           "r": [36.5, 206, 640, 794],
-          "minus": [[275, 206, 640, 368.5]],
-          "text": [400, 560]
+          "minus": [[485, 206, 640, 481.5]],
+          "text": [330, 560]
         },
-        { "name": "Badezimmer", "r": [286.5, 236.5, 640, 357], "text": [463, 295], "klein": true },
-        { "name": "Schlafzimmer", "r": [651.5, 206, 1413.5, 794], "text": [1030, 560] }
+        { "name": "Badezimmer", "r": [496.5, 236.5, 893.5, 470], "text": [695, 400], "hinweis": "im Zwerchhaus unter dem Spitzbogen" },
+        {
+          "name": "Schlafzimmer",
+          "r": [651.5, 206, 1413.5, 794],
+          "minus": [[651.5, 206, 905, 481.5]],
+          "text": [1100, 600]
+        }
       ],
       "treppen": [],
       "extras": [
@@ -225,11 +230,11 @@
         { "typ": "gaube", "x0": 1018, "x1": 1138, "y": 206 },
         { "typ": "gaube", "x0": 312, "x1": 432, "y": 794, "seite": "S" },
         { "typ": "gaube", "x0": 1018, "x1": 1138, "y": 794, "seite": "S" },
-        { "typ": "dachfenster", "r": [665, 708, 785, 811], "text": "Dachfenster" }
+        { "typ": "dachfenster", "r": [665, 640, 905, 811], "text": "Dachfenster" }
       ],
       "ketten": {
         "G": { "schnitt": 400, "extra": [312, 432, 460, 930, 1018, 1138] },
-        "S": { "schnitt": 600, "extra1": [312, 432, 665, 785, 1018, 1138] },
+        "S": { "schnitt": 600, "extra1": [312, 432, 665, 905, 1018, 1138] },
         "L": { "schnitt": 200, "extra": [206, 500, 794] },
         "R": { "schnitt": 1200, "extra": [206, 500, 794] }
       }
