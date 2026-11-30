@@ -294,7 +294,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   zeiger.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), kamera);
   zeiger.far = 12;
   // nur sichtbare Türen; die erste getroffene Fläche muss eine Tür sein (nicht durch Wände hindurch)
-  const treffer = zeiger.intersectObjects(welt.gruppe.children, true).find(t => sichtbar(t.object) && !(t.object.material && t.object.material.transparent));
+  const treffer = zeiger.intersectObjects(welt.gruppe.children, true).find(t => sichtbar(t.object) && (t.object.userData.tuer || !(t.object.material && t.object.material.transparent)));
   if (treffer && treffer.object.userData.tuer) welt.tuerUmschalten(treffer.object.userData.tuer);
 });
 function sichtbar(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
