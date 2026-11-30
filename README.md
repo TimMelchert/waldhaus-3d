@@ -1,11 +1,28 @@
 # Waldhaus 3D
 
-Grundrisse und (später) ein begehbares 3D-Modell eines Backsteinhauses im Wald.
+Grundrisse und ein begehbares 3D-Modell eines Backsteinhauses im Wald.
 
 ## Inhalt
 
+- `index.html`: Startseite mit Links zu beiden Ansichten.
+- `3d.html`: 3D-Modell. Von außen umschauen, Geschosse einzeln zeigen, durchs Haus gehen (Treppe, Bodentreppe, Balkon).
 - `grundrisse.html`: Grundrisse für Erdgeschoss, Dachgeschoss und Spitzboden mit Maßketten, Schnitt A–A und Flächentabelle.
-  Unten auf der Seite steht der Datensatz (alle Maße in cm).
+- `haus.json`: alle Maße des Hauses in cm. Pläne und 3D-Modell lesen beide diese Datei.
+- `js/haus3d.js`: baut aus `haus.json` die Wände, Fenster, Böden, Treppen und das Dach.
+- `js/gehen.js`: das Gehen in Augenhöhe (Tasten, Maus, Daumen am Handy).
+
+## Ansehen
+
+Die Seiten laden `haus.json` nach. Darum laufen sie nur über einen Webserver, nicht als Datei per Doppelklick.
+Am einfachsten: GitHub Pages einschalten (Settings → Pages → Branch `main`, Ordner `/`).
+Achtung: Bei einem privaten Repo braucht GitHub Pages ein bezahltes Konto, und die Seite ist dann öffentlich erreichbar.
+
+## Bedienung 3D-Modell
+
+- **Umschauen:** ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen, rechte Maustaste zum Schieben.
+- **Begehen:** W A S D oder Pfeiltasten zum Gehen, Maus ziehen zum Umsehen, Umschalttaste für schneller.
+  Am Handy: linke Bildschirmhälfte ziehen zum Gehen, rechte Hälfte ziehen zum Umsehen.
+- **Springen zu:** setzt dich direkt in einen Raum.
 
 ## Wichtig zu den Maßen
 
@@ -15,7 +32,7 @@ Grundrisse und (später) ein begehbares 3D-Modell eines Backsteinhauses im Wald.
 
 ## Geplant
 
-1. Datensatz in eine eigene Datei `haus.json` auslagern, damit Pläne und 3D-Modell dieselben Zahlen lesen.
-2. 3D-Modell im Browser: Wände, Fenster, Türen, Decken und Dach aus dem Datensatz.
+1. ~~Datensatz in `haus.json` auslagern~~ (erledigt)
+2. ~~3D-Modell mit Wänden, Fenstern, Türen, Decken und Dach; begehbar~~ (erledigt)
 3. Möbel-Katalog zum Hineinziehen, Drehen und Verschieben.
-4. Begehen per Kamera: am PC mit Tasten und Maus, am Handy mit Wischen.
+4. Fledermausgauben, Türblätter und Fensterläden im 3D-Modell.

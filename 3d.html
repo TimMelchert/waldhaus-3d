@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waldhaus 3D</title>
+<style>
+:root{--grund:#d5e0dc;--leiste:rgba(250,251,250,.92);--tinte:#1f2b2a;--tinte2:#5b6866;--linie:#b7c1be;--akzent:#2e6b5e;--akzent-t:#ffffff}
+@media (prefers-color-scheme:dark){:root{--leiste:rgba(24,32,32,.92);--tinte:#e2eae7;--tinte2:#9db0ab;--linie:#4f5c59;--akzent:#76c2ae;--akzent-t:#10201c}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--grund);color:var(--tinte);
+  font-family:"Barlow",system-ui,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none}
+.leiste{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));
+  background:var(--leiste);border-bottom:1px solid var(--linie);backdrop-filter:blur(6px)}
+.titel{font-weight:600;font-size:1.05rem;margin-right:6px}
+.titel a{color:inherit;text-decoration:none}
+.gruppe{display:flex;border:1px solid var(--linie);border-radius:3px;overflow:hidden}
+.gruppe button{font:inherit;font-size:.95rem;border:0;background:transparent;color:var(--tinte);padding:0 12px;min-height:44px;cursor:pointer}
+.gruppe button+button{border-left:1px solid var(--linie)}
+.gruppe button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-t)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+select{font:inherit;font-size:.95rem;min-height:44px;padding:0 8px;border:1px solid var(--linie);border-radius:3px;background:transparent;color:var(--tinte)}
+.hilfe{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  background:var(--leiste);border:1px solid var(--linie);border-radius:3px;padding:8px 14px;font-size:.9rem;color:var(--tinte2);
+  max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.laden{position:fixed;inset:0;display:grid;place-items:center;font-size:1.1rem;color:var(--tinte2)}
+#stick{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:2px solid rgba(255,255,255,.8);
+  background:rgba(0,0,0,.12);pointer-events:none}
+#fadenkreuz{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.85);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="leiste">
+  <span class="titel"><a href="index.html">Waldhaus</a> 3D</span>
+  <div class="gruppe" role="group" aria-label="Ansicht">
+    <button type="button" id="b-umschauen" aria-pressed="true">Umschauen</button>
+    <button type="button" id="b-begehen" aria-pressed="false">Begehen</button>
+  </div>
+  <div class="gruppe" role="group" aria-label="Geschosse zeigen">
+    <button type="button" data-ebene="0" aria-pressed="false">EG</button>
+    <button type="button" data-ebene="1" aria-pressed="false">+ DG</button>
+    <button type="button" data-ebene="2" aria-pressed="false">+ Spitzboden</button>
+    <button type="button" data-ebene="3" aria-pressed="true">+ Dach</button>
+  </div>
+  <select id="ort" aria-label="Springen zu">
+    <option value="">Springen zu …</option>
+    <option value="garten">Garten</option>
+    <option value="kamin">Kaminzimmer</option>
+    <option value="diele">Diele</option>
+    <option value="balkon">Balkonzimmer</option>
+    <option value="spitz">Spitzboden</option>
+  </select>
+</div>
+<div class="laden" id="laden">Das Haus wird gebaut …</div>
+<div id="stick" hidden></div>
+<div id="fadenkreuz" hidden></div>
+<div class="hilfe" id="hilfe"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { baueHaus } from './js/haus3d.js';
+import { Gehen } from './js/gehen.js';
+
+const laden = document.getElementById('laden');
+let HAUS;
+try {
+  HAUS = await (await fetch('haus.json')).json();
+} catch (e) {
+  laden.textContent = 'haus.json konnte nicht geladen werden. Die Seite muss über einen Webserver laufen (zum Beispiel GitHub Pages), nicht als Datei.';
+  throw e;
+}
+
+/* Szene */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+
+const szene = new THREE.Scene();
+szene.background = new THREE.Color(0xcfdde3);
+szene.fog = new THREE.Fog(0xcfdde3, 35, 75);
+
+const kamera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 200);
+
+szene.add(new THREE.HemisphereLight(0xe6eef2, 0x55663f, 1.3));
+szene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const sonne = new THREE.DirectionalLight(0xfff1dc, 2.4);
+sonne.position.set(-6, 22, -16);
+sonne.castShadow = true;
+sonne.shadow.mapSize.set(2048, 2048);
+Object.assign(sonne.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
+sonne.shadow.bias = -0.0005;
+szene.add(sonne);
+
+const welt = baueHaus(HAUS);
+szene.add(welt.gruppe);
+sonne.target.position.copy(welt.mitte);
+szene.add(sonne.target);
+laden.hidden = true;
+
+/* Umschauen */
+const orbit = new OrbitControls(kamera, renderer.domElement);
+orbit.target.copy(welt.mitte);
+orbit.enableDamping = true;
+orbit.maxPolarAngle = Math.PI * 0.495;
+orbit.minDistance = 3; orbit.maxDistance = 45;
+
+// Startblick schräg auf die Gartenseite; im Hochformat (Handy) weiter weg
+function startblick() {
+  const f = kamera.aspect < 1 ? 1.9 : 1;
+  kamera.position.set(welt.mitte.x - 9 * f, 9 * f, welt.mitte.z - 19 * f);
+}
+startblick();
+
+/* Begehen */
+const gehen = new Gehen(kamera, renderer.domElement, welt);
+window.waldhaus = { szene, kamera, welt, gehen }; // zum Prüfen in Tests
+const ORTE = {
+  garten: [6.72, -0.45, -5, Math.PI], kamin: [6.0, 0, 4.2, 0], diele: [9.3, 0, 8.6, 0],
+  balkon: [6.7, 3.1, 3.9, 0], spitz: [9.5, 5.8, 5.0, Math.PI / 2],
+};
+
+/* Bedienung */
+const hilfe = document.getElementById('hilfe');
+const touch = matchMedia('(pointer: coarse)').matches;
+const HILFE = {
+  umschauen: touch ? 'Ein Finger: drehen · zwei Finger: zoomen und schieben' : 'Ziehen: drehen · Mausrad: zoomen · rechte Maustaste: schieben',
+  begehen: touch ? 'Linke Hälfte ziehen: gehen · rechte Hälfte ziehen: umsehen' : 'W A S D oder Pfeiltasten: gehen · Maus ziehen: umsehen · Umschalttaste: schneller',
+};
+
+let ebene = 3;
+function zeigeEbene(n) {
+  ebene = n;
+  welt.ebenen.forEach((g, i) => g.visible = i <= n);
+  document.querySelectorAll('[data-ebene]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.ebene === n)));
+}
+document.querySelectorAll('[data-ebene]').forEach(b => b.addEventListener('click', () => zeigeEbene(+b.dataset.ebene)));
+
+function modus(m, ort) {
+  const begehen = m === 'begehen';
+  document.getElementById('b-umschauen').setAttribute('aria-pressed', String(!begehen));
+  document.getElementById('b-begehen').setAttribute('aria-pressed', String(begehen));
+  document.getElementById('fadenkreuz').hidden = !begehen;
+  hilfe.textContent = HILFE[m];
+  if (begehen) {
+    orbit.enabled = false;
+    zeigeEbene(3);
+    gehen.start(...(ORTE[ort] || ORTE.garten));
+  } else {
+    gehen.stop();
+    kamera.rotation.order = 'XYZ';
+    orbit.enabled = true;
+    startblick();
+    orbit.target.copy(welt.mitte);
+  }
+}
+document.getElementById('b-umschauen').addEventListener('click', () => modus('umschauen'));
+document.getElementById('b-begehen').addEventListener('click', () => modus('begehen'));
+document.getElementById('ort').addEventListener('change', e => {
+  if (e.target.value) modus('begehen', e.target.value);
+  e.target.value = '';
+  e.target.blur();
+});
+modus('umschauen');
+
+addEventListener('resize', () => {
+  kamera.aspect = innerWidth / innerHeight;
+  kamera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const uhr = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(uhr.getDelta(), 0.05);
+  if (gehen.aktiv) gehen.update(dt); else orbit.update();
+  renderer.render(szene, kamera);
+});
+</script>
+</body>
+</html>
