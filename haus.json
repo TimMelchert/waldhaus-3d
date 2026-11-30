@@ -1,0 +1,209 @@
+{
+  "name": "Backsteinhaus im Wald",
+  "einheit": "cm",
+  "stand": "Schätzung aus 2 Fotos, 30.11.2026",
+  "achsen": { "x": "Gartenseite, von links (Giebel mit Rundbogenfenster) nach rechts", "y": "von der Gartenseite (y=0) zur Straßenseite", "z": "Höhe über Fertigfußboden EG" },
+  "umriss": { "laenge_x": 1450, "breite_y": 1000 },
+  "gelaende_z": -45,
+  "dach": {
+    "form": "Satteldach, First parallel zur Gartenseite",
+    "neigung_grad": 50,
+    "traufpunkt_aussen_z": 360,
+    "dicke": 25,
+    "first_y": 500,
+    "first_z": 956,
+    "ueberstand": 50,
+    "zwerchhaus": { "x0": 460, "x1": 930, "front_y": 200, "wand": 36.5, "traufe_innen_z": 573, "neigung_grad": 61 },
+    "fledermausgauben": [
+      { "x0": 312, "x1": 432, "seite": "Garten" },
+      { "x0": 1018, "x1": 1138, "seite": "Garten" }
+    ]
+  },
+  "geschosse": [
+    {
+      "id": "eg",
+      "name": "Erdgeschoss",
+      "fussboden_z": 0,
+      "decke_dicke": 25,
+      "raumhoehe": 285,
+      "waende": [
+        { "r": [0, 0, 343.5, 36.5], "typ": "a" },
+        { "r": [1001.5, 0, 1450, 36.5], "typ": "a" },
+        { "r": [343.5, 0, 380, 560], "typ": "a", "aussen": "+x" },
+        { "r": [965, 0, 1001.5, 560], "typ": "a", "aussen": "-x" },
+        { "r": [380, 200, 965, 236.5], "typ": "a" },
+        { "r": [0, 963.5, 1450, 1000], "typ": "a" },
+        { "r": [0, 0, 36.5, 1000], "typ": "a" },
+        { "r": [1413.5, 0, 1450, 1000], "typ": "a" },
+        { "r": [36.5, 560, 1413.5, 584], "typ": "t" },
+        { "r": [820, 236.5, 831.5, 560], "typ": "i" },
+        { "r": [400, 584, 411.5, 963.5], "typ": "i" },
+        { "r": [1001.5, 584, 1025.5, 963.5], "typ": "t" },
+        { "r": [560, 778.5, 571.5, 963.5], "typ": "i" },
+        { "r": [411.5, 778.5, 560, 790], "typ": "i" }
+      ],
+      "oeffnungen": [
+        { "typ": "fenster", "r": [90, 0, 280, 36.5], "seite": "G", "bruestung": 85, "h": 140 },
+        { "typ": "fenster", "r": [608, 200, 783, 236.5], "seite": "G", "bruestung": 85, "h": 140 },
+        { "typ": "tuer", "r": [860, 200, 955, 236.5], "seite": "G", "h": 210, "auf": 1, "band": "b", "name": "Gartentür" },
+        { "typ": "fenster", "r": [1080, 0, 1320, 36.5], "seite": "G", "bruestung": 85, "h": 140 },
+        { "typ": "fenster", "r": [0, 220, 36.5, 340], "seite": "L", "bruestung": 85, "h": 125 },
+        { "typ": "fenster", "r": [0, 760, 36.5, 860], "seite": "L", "bruestung": 110, "h": 110 },
+        { "typ": "fenster", "r": [1413.5, 220, 1450, 380], "seite": "R", "bruestung": 85, "h": 140 },
+        { "typ": "fenster", "r": [1413.5, 720, 1450, 840], "seite": "R", "bruestung": 85, "h": 125 },
+        { "typ": "fenster", "r": [150, 963.5, 270, 1000], "seite": "S", "bruestung": 110, "h": 110 },
+        { "typ": "fenster", "r": [455, 963.5, 515, 1000], "seite": "S", "bruestung": 150, "h": 60 },
+        { "typ": "haustuer", "r": [880, 963.5, 980, 1000], "seite": "S", "h": 220, "auf": -1, "band": "a", "name": "Haustür" },
+        { "typ": "fenster", "r": [1160, 963.5, 1300, 1000], "seite": "S", "bruestung": 85, "h": 140 },
+        { "typ": "tuer", "r": [240, 560, 330, 584], "h": 201, "auf": -1, "band": "a" },
+        { "typ": "tuer", "r": [343.5, 440, 380, 530], "h": 201, "auf": 1, "band": "b" },
+        { "typ": "tuer", "r": [820, 440, 831.5, 530], "h": 201, "auf": -1, "band": "b" },
+        { "typ": "tuer", "r": [870, 560, 960, 584], "h": 201, "auf": -1, "band": "b" },
+        { "typ": "tuer", "r": [965, 300, 1001.5, 390], "h": 201, "auf": 1, "band": "a" },
+        { "typ": "tuer", "r": [400, 690, 411.5, 775], "h": 201, "auf": -1, "band": "a" },
+        { "typ": "tuer", "r": [560, 830, 571.5, 905], "h": 201, "auf": -1, "band": "b" },
+        { "typ": "tuer", "r": [1001.5, 700, 1025.5, 790], "h": 201, "auf": 1, "band": "a" }
+      ],
+      "raeume": [
+        { "name": "Wohnzimmer", "r": [36.5, 36.5, 343.5, 560] },
+        { "name": "Laubengang", "r": [380, 0, 965, 200], "aussen": true, "text": [672, 120] },
+        { "name": "Kaminzimmer", "r": [380, 236.5, 820, 560] },
+        { "name": "Gartenflur", "r": [831.5, 236.5, 965, 560], "hoch": true },
+        { "name": "Esszimmer", "r": [1001.5, 36.5, 1413.5, 560] },
+        { "name": "Küche", "r": [36.5, 584, 400, 963.5] },
+        {
+          "name": "Diele",
+          "r": [411.5, 584, 1001.5, 963.5],
+          "minus": [[411.5, 778.5, 571.5, 963.5]],
+          "text": [785, 790]
+        },
+        { "name": "WC", "r": [411.5, 790, 560, 963.5] },
+        { "name": "Zimmer", "r": [1025.5, 584, 1413.5, 963.5] }
+      ],
+      "treppen": [
+        { "r": [450, 584, 866, 684], "steigungen": 17, "richtung": "+x", "text": "17 Stg. 18,2/26", "art": "lauf" }
+      ],
+      "extras": [
+        { "typ": "saeule", "x": 510, "y": 20, "d": 30 },
+        { "typ": "saeule", "x": 825, "y": 20, "d": 30 },
+        { "typ": "kamin", "r": [580, 525, 630, 584] }
+      ],
+      "ketten": {
+        "G": { "schnitt": 400, "extra": [380, 965] },
+        "S": { "schnitt": 750 },
+        "L": { "schnitt": 200 },
+        "R": { "schnitt": 1200 }
+      }
+    },
+    {
+      "id": "og",
+      "name": "Dachgeschoss",
+      "fussboden_z": 310,
+      "decke_dicke": 20,
+      "raumhoehe": 250,
+      "kniestock_innen": 68,
+      "waende": [
+        { "r": [0, 0, 343.5, 36.5], "typ": "k", "h": 50 },
+        { "r": [1001.5, 0, 1450, 36.5], "typ": "k", "h": 50 },
+        { "r": [343.5, 0, 380, 560], "typ": "t" },
+        { "r": [965, 0, 1001.5, 560], "typ": "t" },
+        { "r": [380, 200, 965, 236.5], "typ": "a" },
+        { "r": [0, 963.5, 1450, 1000], "typ": "k", "h": 50 },
+        { "r": [0, 0, 36.5, 1000], "typ": "a", "giebel": true },
+        { "r": [1413.5, 0, 1450, 1000], "typ": "a", "giebel": true },
+        { "r": [36.5, 560, 1413.5, 584], "typ": "t" },
+        { "r": [380, 438.5, 965, 450], "typ": "i" },
+        { "r": [400, 584, 411.5, 963.5], "typ": "i" },
+        { "r": [1001.5, 584, 1025.5, 963.5], "typ": "t" },
+        { "r": [411.5, 790, 1001.5, 801.5], "typ": "i" }
+      ],
+      "oeffnungen": [
+        { "typ": "tuer2", "r": [608, 200, 783, 236.5], "seite": "G", "h": 215, "auf": 1, "name": "Balkontür" },
+        { "typ": "fenster", "r": [0, 300, 36.5, 420], "seite": "L", "bruestung": 90, "h": 130 },
+        { "typ": "fenster", "r": [0, 680, 36.5, 800], "seite": "L", "bruestung": 90, "h": 130 },
+        { "typ": "fenster", "r": [1413.5, 300, 1450, 420], "seite": "R", "bruestung": 90, "h": 130 },
+        { "typ": "fenster", "r": [1413.5, 680, 1450, 800], "seite": "R", "bruestung": 90, "h": 130 },
+        { "typ": "tuer", "r": [343.5, 460, 380, 550], "h": 201, "auf": -1, "band": "b" },
+        { "typ": "tuer", "r": [965, 460, 1001.5, 550], "h": 201, "auf": 1, "band": "b" },
+        { "typ": "tuer", "r": [850, 438.5, 935, 450], "h": 201, "auf": -1, "band": "b" },
+        { "typ": "durchgang", "r": [870, 560, 960, 584], "h": 210 },
+        { "typ": "tuer", "r": [400, 690, 411.5, 775], "h": 201, "auf": -1, "band": "a" },
+        { "typ": "tuer", "r": [1001.5, 690, 1025.5, 775], "h": 201, "auf": 1, "band": "a" },
+        { "typ": "tuer", "r": [880, 790, 960, 801.5], "h": 201, "auf": 1, "band": "a" }
+      ],
+      "raeume": [
+        { "name": "Zimmer 1", "r": [36.5, 36.5, 343.5, 560], "text": [190, 330] },
+        { "name": "Balkon", "r": [380, 0, 965, 200], "aussen": true, "text": [672, 110] },
+        { "name": "Balkonzimmer", "r": [380, 236.5, 965, 438.5], "text": [672, 385] },
+        { "name": "Flur", "r": [380, 450, 965, 560], "text": [480, 505], "klein": true },
+        { "name": "Zimmer 2", "r": [1001.5, 36.5, 1413.5, 560], "text": [1207, 330] },
+        { "name": "Zimmer 3", "r": [36.5, 584, 400, 963.5], "text": [218, 760] },
+        {
+          "name": "Treppenflur",
+          "r": [411.5, 584, 1001.5, 790],
+          "minus": [[450, 584, 866, 684]],
+          "text": [640, 737],
+          "klein": true
+        },
+        { "name": "Abstellraum", "r": [411.5, 801.5, 1001.5, 963.5], "text": [706, 890] },
+        { "name": "Bad", "r": [1025.5, 584, 1413.5, 963.5], "text": [1219, 760] }
+      ],
+      "treppen": [
+        { "r": [450, 584, 866, 684], "steigungen": 17, "richtung": "+x", "text": "Luftraum Treppe", "art": "loch" }
+      ],
+      "extras": [
+        { "typ": "kamin", "r": [580, 525, 630, 584] },
+        {
+          "typ": "gelaender",
+          "pts": [[380, 8], [965, 8]]
+        },
+        {
+          "typ": "gelaender",
+          "pts": [[450, 684], [866, 684]]
+        },
+        { "typ": "verdeckt", "r": [700, 465, 830, 535], "text": "Bodentreppe" }
+      ],
+      "ketten": {
+        "G": { "schnitt": 400, "extra": [380, 965] },
+        "S": { "schnitt": 700 },
+        "L": { "schnitt": 200 },
+        "R": { "schnitt": 1200 }
+      }
+    },
+    {
+      "id": "dg",
+      "name": "Spitzboden",
+      "fussboden_z": 580,
+      "decke_dicke": 0,
+      "raumhoehe": null,
+      "waende": [
+        { "r": [0, 185, 36.5, 815], "typ": "a", "nur_grundriss": true },
+        { "r": [1413.5, 185, 1450, 815], "typ": "a", "nur_grundriss": true },
+        { "r": [460, 200, 930, 236.5], "typ": "a", "zwerchgiebel": true }
+      ],
+      "oeffnungen": [
+        { "typ": "fenster", "r": [0, 440, 36.5, 560], "seite": "L", "bruestung": 120, "h": 100, "name": "Rundbogenfenster", "form": "rundbogen" },
+        { "typ": "fenster", "r": [1413.5, 440, 1450, 560], "seite": "R", "bruestung": 120, "h": 100, "name": "Rundbogenfenster (angenommen)", "form": "rundbogen" },
+        { "typ": "fenster", "r": [655, 200, 735, 236.5], "seite": "G", "bruestung": 100, "h": 80, "name": "Rautenfenster", "form": "raute" }
+      ],
+      "raeume": [
+        { "name": "Spitzboden", "r": [36.5, 206, 1413.5, 794], "text": [300, 600] }
+      ],
+      "treppen": [],
+      "extras": [
+        { "typ": "kamin", "r": [580, 525, 630, 584] },
+        { "typ": "luke", "r": [700, 465, 830, 535], "text": "Bodentreppe" },
+        { "typ": "first", "y": 500 },
+        { "typ": "gaube", "x0": 312, "x1": 432, "y": 206 },
+        { "typ": "gaube", "x0": 1018, "x1": 1138, "y": 206 }
+      ],
+      "ketten": {
+        "G": { "schnitt": 400, "extra": [312, 432, 460, 930, 1018, 1138] },
+        "S": { "schnitt": 400 },
+        "L": { "schnitt": 200, "extra": [206, 500, 794] },
+        "R": { "schnitt": 1200, "extra": [206, 500, 794] }
+      }
+    }
+  ],
+  "hinweise_3d": { "giebel": "Wände mit giebel:true reichen vom Dachgeschoss bis unters Dach; ihre Fenster kommen aus Dachgeschoss und Spitzboden.", "nur_grundriss": "Wände mit nur_grundriss:true zeichnet nur der Grundriss, im 3D-Modell sind sie Teil des Giebels.", "aussen": "Seite der Wand, die Ziegel zeigt (sonst wird sie aus der Lage berechnet)." }
+}
