@@ -13,9 +13,16 @@ Grundrisse und ein begehbares 3D-Modell eines Backsteinhauses im Wald.
 
 ## Ansehen
 
+Online über GitHub Pages:
+
+- Startseite: https://timmelchert.github.io/waldhaus-3d/
+- 3D-Modell: https://timmelchert.github.io/waldhaus-3d/3d.html
+- Grundrisse: https://timmelchert.github.io/waldhaus-3d/grundrisse.html
+
 Die Seiten laden `haus.json` nach. Darum laufen sie nur über einen Webserver, nicht als Datei per Doppelklick.
-Am einfachsten: GitHub Pages einschalten (Settings → Pages → Branch `main`, Ordner `/`).
-Achtung: Bei einem privaten Repo braucht GitHub Pages ein bezahltes Konto, und die Seite ist dann öffentlich erreichbar.
+Pages ist eingestellt auf: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/ (root)`.
+Nach jeder Änderung auf `main` baut GitHub die Seite neu (dauert ein bis zwei Minuten).
+Die leere Datei `.nojekyll` sagt GitHub, dass die Dateien unverändert ausgeliefert werden sollen.
 
 ## Bedienung 3D-Modell
 
